@@ -26,7 +26,7 @@
     "entry":["api/src/routes/reports.ts","api/src/domain/ownerMonthReport.ts","api/src/domain/monthlyExcelReport.ts","web/src/screens/OwnerReport.tsx"],
     "related":["api/src/domain/ownerMonthRoi.ts","api/src/domain/ownerMonthPayout.ts","api/src/domain/monthlyExpenseItems.ts","web/src/screens/OwnerReportSections.tsx","web/src/ownerMonthReport.ts","web/src/screens/Reports.tsx","api/src/domain/reports.ts","web/src/screens/admin/FinancialAnomaliesTab.tsx"],
     "tests":["api/tests/monthly_report.test.ts","api/tests/monthly_expense_items.test.ts","api/tests/owner_month_report.test.ts","api/tests/owner_month_roi.test.ts"], "decisions":["012","037","080","091","112"],
-    "note":"Страница отчёта владельца и общие Отчёты — разные точки входа. Формат xlsx менялся в Git после последнего DECISION: смотреть конкретный генератор и его тесты."
+    "note":"В ответах владельцу указывать номер аппарата вместе с адресом установки; исторические платежи — с адресом соответствующего размещения. Страница отчёта владельца и общие Отчёты — разные точки входа. Формат xlsx менялся в Git после последнего DECISION: смотреть конкретный генератор и его тесты."
   },
   {
     "id":"revenue-research", "title":"Исследование динамики выручки и факторов обслуживания", "keywords":"аналитика исследование выручка снижение деньги тренд техника игрушки корреляция research decline",
