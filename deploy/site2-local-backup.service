@@ -1,0 +1,17 @@
+[Unit]
+Description=Ежедневный независимый бэкап прода на локальный ПК
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+StartLimitIntervalSec=3h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+User=s
+EnvironmentFile=/etc/site2-local/sync.env
+ExecStart=/home/s/Work/sites/2/scripts/backup-prod-to-local.sh
+TimeoutStartSec=2h
+Restart=on-failure
+RestartSec=15min
+UMask=0077

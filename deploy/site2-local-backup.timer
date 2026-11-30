@@ -1,0 +1,10 @@
+[Unit]
+Description=Ежедневный бэкап прода в 22:15 МСК
+
+[Timer]
+OnCalendar=*-*-* 22:15:00 Europe/Moscow
+AccuracySec=1min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
