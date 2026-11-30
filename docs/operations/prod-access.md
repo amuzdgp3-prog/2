@@ -41,6 +41,9 @@ curl --interface "$site2_interface" --noproxy '*' \
 `journalctl -u ИМЯ.service`. Для ручного прогона используйте
 `systemctl start ИМЯ.service` на соответствующей машине.
 
+Отдельный ежедневный бэкап на этот ПК — `site2-local-backup.timer`, 22:15 МСК;
+состав, хранение и проверка описаны в [локальном бэкапе](local-backup.md).
+
 Снимок публикуется в `backups/hourly/site2-latest.dump`. При локальном
 восстановлении выключается iVend, проверяется схема и сохраняется предыдущая
 база в `apixspb_hourly_previous`. Переключение кратко перезапускает локальный
