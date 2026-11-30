@@ -18,8 +18,16 @@ flock -n 9
 
 log() { printf '%s %s\n' "$(date -Is)" "$*"; }
 snapshot="$(mktemp "$backup_dir/db/.snapshot.XXXXXXXX")"
+control_dir="$(mktemp -d "$backup_dir/.ssh.XXXXXXXX")"
+# Reuse the authenticated, restricted connection for photos after downloading the dump.
+ssh_command="$ssh_command -o ControlMaster=auto -o ControlPersist=60 -o ControlPath=$control_dir/control"
 cleanup() {
   result=$?
+  if [[ -S "$control_dir/control" ]]; then
+    ssh -S "$control_dir/control" -O exit "$remote" > /dev/null 2>&1 || true
+  fi
+  rm -f -- "$control_dir/control"
+  rmdir -- "$control_dir"
   rm -f -- "$snapshot"
   if (( result != 0 )); then log "ОШИБКА: резервное копирование не завершено (код $result)" >&2; fi
 }
