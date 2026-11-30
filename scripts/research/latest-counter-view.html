@@ -1,0 +1,42 @@
+<div id="latest-counter-view" class="latest-counter-view">
+  <div><h2>Последние показания</h2><div data-time class="text-small text-muted"></div></div>
+  <div data-summary aria-live="polite"></div>
+  <label class="form-label">Аппарат<select class="form-select" data-machine></select></label>
+  <div><h3 data-address></h3><div data-date class="text-small text-muted"></div></div>
+  <div data-status aria-live="polite"></div>
+  <div class="table-responsive"><table class="table table-sm"><tbody data-values></tbody></table></div>
+</div>
+<style>
+#latest-counter-view {display:grid;gap:calc(var(--font-size-base) * 1);}
+</style>
+<script type="application/json" id="latest-counter-view-data">__LATEST_COUNTER_DATA__</script>
+<script>
+(() => {
+  const root=document.getElementById('latest-counter-view');
+  const data=JSON.parse(document.getElementById('latest-counter-view-data').textContent);
+  const el=name=>root.querySelector('[data-'+name+']');
+  const date=(value,seconds=false)=>value?new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{}),hour12:false}).format(new Date(value)):'нет обслуживания';
+  const number=value=>value===null||value===undefined?'не подтверждено фото':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(Number(value));
+  const labels={OK:'Фото совпадает с записью',DIFFERENCE:'Фото отличается от записи',ACCEPTED_ENTRY:'Принято владельцем по записи техника',EXPLAINED:'Учтены подтверждённые тесты после фото',UNCONFIRMED:'Не подтверждено'};
+  el('time').textContent='Срез '+date(data.metadata.observed_at,true)+' МСК';
+  el('summary').textContent='Действующих установок '+data.rows.length+' · новых конечных записей '+data.changed_endpoints+' · принято по записи '+(data.statuses.ACCEPTED_ENTRY||0);
+  for(const r of data.rows){const option=document.createElement('option');option.value=r.machine_number;option.textContent='№'+r.machine_number+' · '+r.address+(r.changed_since_previous_cutoff?' · новая запись':'');el('machine').append(option);}
+  function render(){
+    const r=data.rows.find(r=>r.machine_number===el('machine').value)||data.rows[0];
+    el('address').textContent='№'+r.machine_number+' · '+r.address;
+    el('date').textContent='Последнее обслуживание '+date(r.occurred_at)+' МСК';
+    el('status').textContent=[labels[r.status],r.note,r.before_current_month?'Нового обслуживания в ноябре нет':''].filter(Boolean).join(' · ');
+    el('status').className=['DIFFERENCE','UNCONFIRMED'].includes(r.status)?'text-destructive':'';
+    el('values').replaceChildren();
+    for(const [label,value] of [['Запись техника',number(r.game_counter)],['На последнем фото',number(r.photo_games)],['Принято для расчёта',number(r.used_games)],['Тестовых игр в этом обслуживании',number(r.test_games)],['Конец обновился после утреннего среза',r.changed_since_previous_cutoff===null?'нет прежнего сравнения':r.changed_since_previous_cutoff?'да':'нет']]){
+      const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.textContent=label;td.textContent=value;td.className='text-end';tr.append(th,td);el('values').append(tr);
+    }
+  }
+  const saved=window.openai?.widgetState?.privateContent?.machineNumber;
+  const first=data.rows.find(r=>r.machine_number===saved)||data.rows.find(r=>r.changed_since_previous_cutoff)||data.rows[0];
+  el('machine').value=first.machine_number;
+  el('machine').addEventListener('change',()=>{render();window.openai?.setWidgetState?.({modelContent:{machineNumber:el('machine').value},privateContent:{machineNumber:el('machine').value}})?.catch(()=>{});});
+  window.addEventListener('openai:set_globals',event=>{const value=event.detail?.globals?.widgetState?.privateContent?.machineNumber;if(data.rows.some(r=>r.machine_number===value)){el('machine').value=value;render();}});
+  render();
+})();
+</script>

@@ -101,8 +101,8 @@
   {
     "id":"operations", "title":"Запуск, конфигурация, миграции, бэкап и диагностика", "keywords":"запуск прод сервер deploy docker backup бэкап база миграция лог вылет диагностика client events",
     "entry":["README.md","api/src/config.ts","api/src/db/migrate.ts","api/src/commands/clientEvents.ts"],
-    "related":["api/src/routes/clientEvents.ts","web/src/clientLog.ts","api/tests/helpers.ts","backup.sh","scripts/backup-prod-to-local.sh","scripts/research/counter_period_audit.py","scripts/research/counter-period-snapshot.mjs","scripts/research/counter_period_ocr.py","scripts/research/counter_period_report.py"],
-    "tests":["api/tests/client_events.test.ts","api/tests/concurrency.test.ts","scripts/backup-prod-to-local.test.py"], "decisions":["036","040","077","078","087","088","089","103","104","113","123","124","125"],
+    "related":["api/src/routes/clientEvents.ts","web/src/clientLog.ts","api/tests/helpers.ts","backup.sh","scripts/backup-prod-to-local.sh","scripts/research/counter_period_audit.py","scripts/research/counter-period-snapshot.mjs","scripts/research/counter_period_ocr.py","scripts/research/counter_period_report.py","scripts/research/latest-counter-readings.py","scripts/research/latest_counter_report.py"],
+    "tests":["api/tests/client_events.test.ts","api/tests/concurrency.test.ts","scripts/backup-prod-to-local.test.py"], "decisions":["036","040","077","078","087","088","089","103","104","113","123","124","125","126"],
     "note":"Бэкап перенесён с Mail.ru на локальный ПК: DECISION-123, отдельные ежедневные архивы и все фото, не путать с восстановлением локального сайта. Если есть LOCAL-README.md — начать с него. Не применять Linux-команды к Windows по памяти. Тестовый helpers пересоздаёт схему; сначала проверить отдельную тестовую БД."
   },
   {
