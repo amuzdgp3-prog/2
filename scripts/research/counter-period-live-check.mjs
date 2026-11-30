@@ -31,10 +31,13 @@ try {
     count(*) FILTER(WHERE occurred_at<=$1 AND updated_at>$1) AS pre_cutoff_services_updated_later
     FROM services WHERE service_date BETWEEN $2::date AND $3::date`,[cutoff,monthStart,day])).rows[0];
   const noClosed=(await pool.query(`SELECT m.machine_number,p.address,p.started_at,
-      previous.id AS latest_service_id,previous.occurred_at AS latest_at
+      previous.id AS latest_service_id,previous.occurred_at AS latest_at,previous.game_counter::text AS latest_counter,
+      (SELECT coalesce(sum(t.amount),0)::text FROM cashless_transactions t
+       WHERE t.matched_machine_number=m.machine_number AND t.match_status='MATCHED'
+       AND t.occurred_at>=($2::date AT TIME ZONE 'Europe/Moscow') AND t.occurred_at<=$1) AS open_november_cashless
     FROM machines m JOIN machine_placements p ON p.machine_number=m.machine_number
       AND p.started_at<=$1 AND(p.ended_at IS NULL OR p.ended_at>$1)
-    LEFT JOIN LATERAL(SELECT id,occurred_at FROM services s WHERE s.placement_id=p.id
+    LEFT JOIN LATERAL(SELECT id,occurred_at,game_counter FROM services s WHERE s.placement_id=p.id
       AND s.occurred_at<=$1 ORDER BY occurred_at DESC,id DESC LIMIT 1) previous ON true
     WHERE m.status='ACTIVE' AND NOT EXISTS(SELECT 1 FROM services s WHERE s.placement_id=p.id
       AND s.service_date>=$2::date AND s.occurred_at<=$1)

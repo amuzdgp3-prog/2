@@ -1,0 +1,64 @@
+<div id="counter-period-audit" class="counter-period-audit">
+  <div><h2>Сверка по аппаратам</h2><div data-meta class="text-small text-muted"></div></div>
+  <div data-summary class="viz-row" aria-live="polite"></div>
+  <label class="form-label">Аппарат<select class="form-select" data-machine></select></label>
+  <div><h3 data-address></h3><div data-period class="text-small text-muted"></div></div>
+  <div data-status aria-live="polite"></div>
+  <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Показатель</th><th class="text-end">В записи / сводке</th><th class="text-end">По фото / iVend</th></tr></thead><tbody data-values></tbody></table></div>
+  <details data-segments hidden><summary>Интервалы цены и делителя</summary><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Счётчик</th><th class="text-end">Делитель</th><th class="text-end">Цена, ₽</th><th class="text-end">Тесты</th><th class="text-end">Выручка по фото, ₽</th></tr></thead><tbody data-segment-values></tbody></table></div></details>
+  <div data-total class="text-small text-muted"></div>
+</div>
+<style>
+#counter-period-audit { display:grid; gap:calc(var(--font-size-base) * 1); }
+</style>
+<script type="application/json" id="counter-period-audit-data">__COUNTER_AUDIT_DATA__</script>
+<script>
+(() => {
+  const root=document.getElementById('counter-period-audit');
+  const data=JSON.parse(document.getElementById('counter-period-audit-data').textContent);
+  const el=name=>root.querySelector('[data-'+name+']');
+  const number=value=>value===null||value===undefined?'не подтверждено':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(Number(value));
+  const money=value=>value===null||value===undefined?'не подтверждено':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(value))+' ₽';
+  const date=(value,seconds=false)=>value?new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{}),hour12:false}).format(new Date(value)):'—';
+  const rows=[...data.rows,...data.open_machines.map(r=>({...r,status:'OPEN'}))].sort((a,b)=>a.machine_number.localeCompare(b.machine_number,'ru',{numeric:true}));
+  const names={OK:'Совпадает',DIFFERENCE:'Расхождение',UNCONFIRMED:'Нужно прочитать фото',OPEN:'Нет нового обслуживания'};
+  el('meta').textContent='Ноябрь 2026 · срез '+date(data.metadata.cutoff,true)+' МСК';
+  el('summary').textContent='Фото '+data.photos_processed+'/'+data.photo_jobs+' · периодов совпало '+(data.statuses.OK||0)+'/'+data.rows.length+' · показаний с расхождением '+data.different_photo_ids.length+' · фото уточнить '+data.unconfirmed_photos.length;
+  for(const row of rows){const option=document.createElement('option');option.value=row.machine_number;option.textContent='№'+row.machine_number+' · '+row.address+' · '+names[row.status];el('machine').append(option);}
+  function cellRow(target,label,left,right){const tr=document.createElement('tr');[label,left,right].forEach((value,i)=>{const td=document.createElement(i?'td':'th');td.textContent=value;if(i)td.className='text-end';tr.append(td);});target.append(tr);}
+  function render(){
+    const r=rows.find(r=>r.machine_number===el('machine').value)||rows[0];
+    el('address').textContent='№'+r.machine_number+' · '+r.address;
+    el('status').textContent=[names[r.status],...(r.notes||[])].join(' · ');
+    el('status').className=r.status==='OK'?'':'text-destructive';
+    el('values').replaceChildren();el('segment-values').replaceChildren();
+    el('segments').hidden=!(r.segments?.length>1);
+    if(r.status==='OPEN'){
+      el('period').textContent='Последнее обслуживание '+date(r.latest_at)+' МСК';
+      cellRow(el('values'),'Последний записанный счётчик',number(r.latest_counter),'нет нового измерения');
+      cellRow(el('values'),'Выручка за незакрытый период','—','неизвестна');
+      cellRow(el('values'),'Безнал ноября в открытом интервале','не входит в закрытую выручку',money(r.open_november_cashless));
+    }else{
+      el('period').textContent=date(r.start_at)+' → '+date(r.latest_at)+' МСК';
+      cellRow(el('values'),'Начальный счётчик',number(r.start_recorded),number(r.start_photo));
+      cellRow(el('values'),'Последний счётчик',number(r.end_recorded),number(r.end_photo));
+      cellRow(el('values'),'Прирост счётчика',number(r.counter_growth),number(r.photo_growth));
+      cellRow(el('values'),'Тестовые игры по журналу',number(r.test_games),'вычтены при расчёте');
+      cellRow(el('values'),'Новые платные игры',number(r.calculated_games),number(r.photo_games));
+      cellRow(el('values'),'Выручка',money(r.stored_revenue),money(r.ocr_revenue));
+      cellRow(el('values'),'Безнал',money(r.cashless),money(r.provider_cashless));
+      cellRow(el('values'),'Наличные',money(r.cash),money(r.ocr_cash));
+      cellRow(el('values'),'Отклонение от сводки','—',money(r.delta));
+      cellRow(el('values'),'Безнал после последнего обслуживания','не входит в закрытую выручку',money(r.open_cashless));
+      for(const segment of r.segments||[]){const tr=document.createElement('tr');[segment.start_counter+' → '+segment.end_counter,number(segment.divisor),number(segment.price),number(segment.test_games),money(segment.ocr_revenue)].forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i)td.className='text-end';tr.append(td);});el('segment-values').append(tr);}
+    }
+    el('total').textContent='Сводка: '+money(data.site_total)+' · нал '+money(data.site_cash)+' · безнал '+money(data.site_cashless)+' · весь итог по фото: '+money(data.photo_total);
+  }
+  const saved=window.openai?.widgetState?.privateContent?.machineNumber;
+  const preferred=rows.find(r=>r.machine_number===saved)||rows.find(r=>r.status!=='OK')||rows[0];
+  el('machine').value=preferred.machine_number;
+  el('machine').addEventListener('change',()=>{render();window.openai?.setWidgetState?.({modelContent:{machineNumber:el('machine').value},privateContent:{machineNumber:el('machine').value}})?.catch(()=>{});});
+  window.addEventListener('openai:set_globals',event=>{const value=event.detail?.globals?.widgetState?.privateContent?.machineNumber;if(rows.some(r=>r.machine_number===value)){el('machine').value=value;render();}});
+  render();
+})();
+</script>

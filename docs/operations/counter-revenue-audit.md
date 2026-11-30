@@ -51,6 +51,7 @@
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/research/counter_period_audit_test.py
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts /home/s/.local/share/site2-ocr/venv/bin/python -m unittest discover -s scripts -p counter_photo_chatgpt_test.py
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/research/counter_period_report_test.py
 node scripts/memory.mjs check
 node --test scripts/memory.test.mjs
 ```
@@ -59,3 +60,11 @@ node --test scripts/memory.test.mjs
 поправку распознанных границ, отсечение по времени, новую установку и округление.
 Четыре существующих теста OCR проверяют формат, вызов модели и изоляцию ключей.
 Продуктовые API-тесты для такого аудита не требуются и на рабочей БД не запускаются.
+
+Итог: `counter_period_report.py PRIVATE_DIRECTORY --visual ABSOLUTE_PATH.html`
+объединяет snapshot/plan, ocr.jsonl, visual-reviews.json, ivend-final.json и
+live-check-final.json. HTML создаётся из нейтрального шаблона и остаётся вне Git,
+так как содержит адреса и финансовые результаты. Ручные уточнения записываются
+отдельно от модельного чтения: неизвестная цифра остаётся null, запись техника
+не используется как запасной результат распознавания. Все несовпадения модели
+требуют review до признания фото доказательством.
