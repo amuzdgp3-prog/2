@@ -24,6 +24,27 @@ def divisor(service):
     return value if value > 0 else Decimal(1)
 
 
+def effective_counter(service, reading):
+    """Bring a photo to the service boundary only with explicit confirmation of later tests."""
+    if not reading or reading.get("games") is None:
+        return None
+    after = number(reading.get("post_photo_test_games", 0))
+    if reading.get("evidence_source") == "owner_accepted_entry":
+        if number(reading["games"]) != number(service["game_counter"]) or after:
+            raise ValueError("Accepted entry must equal the recorded service boundary without photo adjustment")
+    if after:
+        if reading.get("post_photo_tests_confirmed") is not True:
+            raise ValueError("Post-photo tests require explicit owner confirmation")
+        if after < 0 or after != after.to_integral_value() or after > number(service["test_games"]):
+            raise ValueError("Post-photo tests must be an integer within recorded test games")
+    return number(reading["games"]) + after * divisor(service)
+
+
+def photo_confirmed(reading):
+    return bool(reading and reading.get("games") is not None
+                and reading.get("evidence_source") != "owner_accepted_entry")
+
+
 def make_plan(data):
     meta = data["metadata"]
     chains = defaultdict(list)
@@ -90,8 +111,8 @@ def calculate(plan, readings=None):
             start_read = readings.get(str(start_service["id"])) if start_service else None
             end_read = readings.get(str(service["id"]))
             # An installation initial value has no service photo; never call it OCR-verified.
-            start_ocr = start_read.get("games") if start_read else None
-            end_ocr = end_read.get("games") if end_read else None
+            start_ocr = effective_counter(start_service, start_read) if start_service else None
+            end_ocr = effective_counter(service, end_read)
             tests = sum((number(s["test_games"]) for s in segment_services), Decimal(0))
             ocr_games = None
             ocr_revenue = None
@@ -112,13 +133,15 @@ def calculate(plan, readings=None):
                              "end_service_id": service["id"], "start_counter": str(start_counter),
                              "end_counter": service["game_counter"], "test_games": str(tests),
                              "divisor": str(divisor(service)), "price": service["price_per_game_snapshot"],
+                             "photo_verified": photo_confirmed(start_read) and photo_confirmed(end_read),
                              "ocr_games": str(ocr_games) if ocr_games is not None else None,
                              "ocr_revenue": str(ocr_revenue) if ocr_revenue is not None else None})
             start_service, start_counter, segment_services = service, previous, []
         stored_revenue = sum((number(s["revenue"]) for s in period["services"]), Decimal(0))
         stored_games = sum((number(s["new_games"]) for s in period["services"]), Decimal(0))
-        verified = all(s["ocr_revenue"] is not None for s in segments)
-        ocr_total = sum((number(s["ocr_revenue"]) for s in segments), Decimal(0)) if verified else None
+        complete = all(s["ocr_revenue"] is not None for s in segments)
+        verified = complete and all(s["photo_verified"] for s in segments)
+        ocr_total = sum((number(s["ocr_revenue"]) for s in segments), Decimal(0)) if complete else None
         rows.append({"machine_number": placement["machine_number"], "placement_id": placement["id"],
                      "address": placement["address"], "start_at": baseline["occurred_at"] if baseline else placement["started_at"],
                      "latest_at": period["services"][-1]["occurred_at"], "segments": segments,
@@ -128,8 +151,9 @@ def calculate(plan, readings=None):
                      "calculated_games": str(calculated_games), "stored_games": str(stored_games),
                      "calculated_revenue": str(calculated_revenue), "stored_revenue": str(stored_revenue),
                      "cashless": str(cashless), "cash": str(calculated_revenue - cashless),
-                     "ocr_verified": verified, "ocr_revenue": str(ocr_total) if verified else None,
-                     "ocr_cash": str(ocr_total - cashless) if verified else None})
+                     "readings_complete": complete, "ocr_verified": verified,
+                     "ocr_revenue": str(ocr_total) if complete else None,
+                     "ocr_cash": str(ocr_total - cashless) if complete else None})
     return {"metadata": plan["metadata"], "rows": rows}
 
 

@@ -4,7 +4,7 @@
   <label class="form-label">Аппарат<select class="form-select" data-machine></select></label>
   <div><h3 data-address></h3><div data-period class="text-small text-muted"></div></div>
   <div data-status aria-live="polite"></div>
-  <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Показатель</th><th class="text-end">В записи / сводке</th><th class="text-end">По фото / iVend</th></tr></thead><tbody data-values></tbody></table></div>
+  <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Показатель</th><th class="text-end">В записи / сводке</th><th class="text-end">По сверке</th></tr></thead><tbody data-values></tbody></table></div>
   <details data-segments hidden><summary>Интервалы цены и делителя</summary><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Счётчик</th><th class="text-end">Делитель</th><th class="text-end">Цена, ₽</th><th class="text-end">Тесты</th><th class="text-end">Выручка по фото, ₽</th></tr></thead><tbody data-segment-values></tbody></table></div></details>
   <div data-total class="text-small text-muted"></div>
 </div>
@@ -21,16 +21,16 @@
   const money=value=>value===null||value===undefined?'не подтверждено':new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(value))+' ₽';
   const date=(value,seconds=false)=>value?new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{}),hour12:false}).format(new Date(value)):'—';
   const rows=[...data.rows,...data.open_machines.map(r=>({...r,status:'OPEN'}))].sort((a,b)=>a.machine_number.localeCompare(b.machine_number,'ru',{numeric:true}));
-  const names={OK:'Совпадает',DIFFERENCE:'Расхождение',UNCONFIRMED:'Нужно прочитать фото',OPEN:'Нет нового обслуживания'};
+  const names={OK:'Совпадает',DIFFERENCE:'Расхождение',UNCONFIRMED:'Нужно прочитать фото',OPEN:'Нет нового обслуживания',EXPLAINED:'Совпадает с учётом тестов после фото',ACCEPTED_ENTRY:'Запись техника принята владельцем'};
   el('meta').textContent='Ноябрь 2026 · срез '+date(data.metadata.cutoff,true)+' МСК';
-  el('summary').textContent='Фото '+data.photos_processed+'/'+data.photo_jobs+' · периодов совпало '+(data.statuses.OK||0)+'/'+data.rows.length+' · показаний с расхождением '+data.different_photo_ids.length+' · фото уточнить '+data.unconfirmed_photos.length;
+  el('summary').textContent='Фото '+data.photos_processed+'/'+data.photo_jobs+' · совпало '+((data.statuses.OK||0)+(data.statuses.EXPLAINED||0))+'/'+data.rows.length+' · расхождений '+(data.statuses.DIFFERENCE||0)+' · принято по записи '+(data.statuses.ACCEPTED_ENTRY||0)+' · уточнений осталось '+data.unresolved_readings.length;
   for(const row of rows){const option=document.createElement('option');option.value=row.machine_number;option.textContent='№'+row.machine_number+' · '+row.address+' · '+names[row.status];el('machine').append(option);}
   function cellRow(target,label,left,right){const tr=document.createElement('tr');[label,left,right].forEach((value,i)=>{const td=document.createElement(i?'td':'th');td.textContent=value;if(i)td.className='text-end';tr.append(td);});target.append(tr);}
   function render(){
     const r=rows.find(r=>r.machine_number===el('machine').value)||rows[0];
     el('address').textContent='№'+r.machine_number+' · '+r.address;
     el('status').textContent=[names[r.status],...(r.notes||[])].join(' · ');
-    el('status').className=r.status==='OK'?'':'text-destructive';
+    el('status').className=['DIFFERENCE','UNCONFIRMED'].includes(r.status)?'text-destructive':'';
     el('values').replaceChildren();el('segment-values').replaceChildren();
     el('segments').hidden=!(r.segments?.length>1);
     if(r.status==='OPEN'){
@@ -40,9 +40,14 @@
       cellRow(el('values'),'Безнал ноября в открытом интервале','не входит в закрытую выручку',money(r.open_november_cashless));
     }else{
       el('period').textContent=date(r.start_at)+' → '+date(r.latest_at)+' МСК';
-      cellRow(el('values'),'Начальный счётчик',number(r.start_recorded),number(r.start_photo));
-      cellRow(el('values'),'Последний счётчик',number(r.end_recorded),number(r.end_photo));
-      cellRow(el('values'),'Прирост счётчика',number(r.counter_growth),number(r.photo_growth));
+      cellRow(el('values'),'Начальный счётчик на фото',number(r.start_recorded),number(r.start_photo));
+      cellRow(el('values'),'Последний счётчик на фото',number(r.end_recorded),number(r.end_photo));
+      cellRow(el('values'),'Прирост по фото',number(r.counter_growth),number(r.photo_growth));
+      if(r.accepted_service_ids.length||r.explained_service_ids.length){
+        cellRow(el('values'),'Начало для расчёта',number(r.start_recorded),number(r.start_used));
+        cellRow(el('values'),'Конец для расчёта',number(r.end_recorded),number(r.end_used));
+        cellRow(el('values'),'Прирост для расчёта',number(r.counter_growth),number(r.used_growth));
+      }
       cellRow(el('values'),'Тестовые игры по журналу',number(r.test_games),'вычтены при расчёте');
       cellRow(el('values'),'Новые платные игры',number(r.calculated_games),number(r.photo_games));
       cellRow(el('values'),'Выручка',money(r.stored_revenue),money(r.ocr_revenue));
@@ -52,10 +57,10 @@
       cellRow(el('values'),'Безнал после последнего обслуживания','не входит в закрытую выручку',money(r.open_cashless));
       for(const segment of r.segments||[]){const tr=document.createElement('tr');[segment.start_counter+' → '+segment.end_counter,number(segment.divisor),number(segment.price),number(segment.test_games),money(segment.ocr_revenue)].forEach((value,i)=>{const td=document.createElement('td');td.textContent=value;if(i)td.className='text-end';tr.append(td);});el('segment-values').append(tr);}
     }
-    el('total').textContent='Сводка: '+money(data.site_total)+' · нал '+money(data.site_cash)+' · безнал '+money(data.site_cashless)+' · весь итог по фото: '+money(data.photo_total);
+    el('total').textContent='Сводка: '+money(data.site_total)+' · нал '+money(data.site_cash)+' · безнал '+money(data.site_cashless)+' · итог сверки с принятыми уточнениями: '+money(data.audit_total);
   }
   const saved=window.openai?.widgetState?.privateContent?.machineNumber;
-  const preferred=rows.find(r=>r.machine_number===saved)||rows.find(r=>r.status!=='OK')||rows[0];
+  const preferred=rows.find(r=>r.machine_number===saved)||rows.find(r=>['DIFFERENCE','UNCONFIRMED'].includes(r.status))||rows[0];
   el('machine').value=preferred.machine_number;
   el('machine').addEventListener('change',()=>{render();window.openai?.setWidgetState?.({modelContent:{machineNumber:el('machine').value},privateContent:{machineNumber:el('machine').value}})?.catch(()=>{});});
   window.addEventListener('openai:set_globals',event=>{const value=event.detail?.globals?.widgetState?.privateContent?.machineNumber;if(rows.some(r=>r.machine_number===value)){el('machine').value=value;render();}});

@@ -76,6 +76,40 @@ class CounterAuditTests(unittest.TestCase):
         self.assertEqual(row["calculated_games"], "2.3333")
         self.assertEqual(row["calculated_revenue"], "0.70")
 
+    def test_confirmed_post_photo_tests_use_counter_units_and_are_subtracted_once(self):
+        readings = {"1": {"games": 100}, "2": {"games": 210},
+                    "3": {"games": 426, "post_photo_test_games": 2, "post_photo_tests_confirmed": True}}
+        row = calculate(make_plan(dataset()), readings)["rows"][0]
+        self.assertEqual(row["ocr_revenue"], "3250.00")
+        self.assertEqual(row["ocr_cash"], "3050.00")
+        self.assertEqual(readings["3"]["games"], 426)
+
+    def test_post_photo_test_adjustment_requires_confirmation_and_valid_count(self):
+        readings = {"1": {"games": 100}, "2": {"games": 210},
+                    "3": {"games": 426, "post_photo_test_games": 2}}
+        with self.assertRaisesRegex(ValueError, "confirmation"):
+            calculate(make_plan(dataset()), readings)
+        readings["3"].update(post_photo_tests_confirmed=True, post_photo_test_games=3)
+        with self.assertRaisesRegex(ValueError, "within"):
+            calculate(make_plan(dataset()), readings)
+
+    def test_owner_accepted_entry_resolves_calculation_without_claiming_photo_verification(self):
+        readings = {"1": {"games": 100, "evidence_source": "owner_accepted_entry"},
+                    "2": {"games": 210}, "3": {"games": 430}}
+        row = calculate(make_plan(dataset()), readings)["rows"][0]
+        self.assertTrue(row["readings_complete"])
+        self.assertFalse(row["ocr_verified"])
+        self.assertEqual(row["ocr_revenue"], "3250.00")
+
+    def test_accepted_entry_cannot_silently_change_the_value_or_add_tests_again(self):
+        readings = {"1": {"games": 99, "evidence_source": "owner_accepted_entry"},
+                    "2": {"games": 210}, "3": {"games": 430}}
+        with self.assertRaisesRegex(ValueError, "recorded service boundary"):
+            calculate(make_plan(dataset()), readings)
+        readings["1"].update(games=100, post_photo_test_games=1, post_photo_tests_confirmed=True)
+        with self.assertRaisesRegex(ValueError, "without photo adjustment"):
+            calculate(make_plan(dataset()), readings)
+
 
 if __name__ == "__main__":
     unittest.main()

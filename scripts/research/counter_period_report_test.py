@@ -64,6 +64,35 @@ class EvidenceReportTests(unittest.TestCase):
         self.assertEqual(sorted(["X", "13-2", "2", "13", "14"], key=machine_order),
                          ["2", "13", "13-2", "14", "X"])
 
+    def test_owner_accepted_entry_is_resolved_but_not_photo_confirmed(self):
+        self.ocr[0].update(games=None, status="UNREADABLE")
+        self.save_ocr()
+        self.write("visual-reviews.json", {"1": {"games": 100, "status": "ACCEPTED_OWNER",
+                                                 "evidence_source": "owner_accepted_entry"}})
+        report = build_report(self.path)
+        self.assertTrue(report["all_values_resolved"])
+        self.assertFalse(report["all_photos_confirmed"])
+        self.assertIsNone(report["photo_total"])
+        self.assertEqual(report["audit_total"], "3250.00")
+        self.assertEqual(report["statuses"], {"ACCEPTED_ENTRY": 1})
+        self.assertIsNone(report["rows"][0]["start_photo"])
+        self.assertEqual(report["rows"][0]["start_used"], "100")
+        self.assertEqual(report["unresolved_readings"], [])
+
+    def test_confirmed_tests_explain_difference_without_rewriting_photo(self):
+        self.ocr[-1].update(games=426, status="MISMATCH")
+        self.save_ocr()
+        self.write("visual-reviews.json", {"3": {"games": 426, "status": "EXPLAINED_OWNER",
+            "post_photo_test_games": 2, "post_photo_tests_confirmed": True}})
+        report = build_report(self.path)
+        row = report["rows"][0]
+        self.assertEqual(row["status"], "EXPLAINED")
+        self.assertEqual(row["end_photo"], 426)
+        self.assertEqual(row["end_used"], "430")
+        self.assertEqual(row["delta"], "0.00")
+        self.assertEqual(report["explained_photo_ids"], [3])
+        self.assertEqual(report["different_photo_ids"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
