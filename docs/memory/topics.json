@@ -31,9 +31,9 @@
   {
     "id":"revenue-research", "title":"Исследование динамики выручки и факторов обслуживания", "keywords":"аналитика исследование выручка снижение деньги тренд техника игрушки корреляция research decline",
     "entry":["api/src/domain/counterChain.ts","api/src/domain/technicianEffectiveness.ts"],
-    "related":["api/src/domain/clawStats.ts","api/src/domain/ownerMonthPayout.ts"],
+    "related":["api/src/domain/clawStats.ts","api/src/domain/ownerMonthPayout.ts","scripts/research/toy-price-scenario.mjs"],
     "tests":["scripts/memory.test.mjs"], "decisions":["001","046","059","071","091"],
-    "note":"Инструкция: docs/operations/revenue-research.md; инструменты: scripts/research/revenue-extract.sql, revenue-decline.py, maintenance-revenue.py, validate-revenue.py. Только чтение и отдельный frozen JSON. Учётные данные, фото, рабочие выгрузки и результаты с пользовательскими данными в Git не включать. Незакрытый период не ноль; сравнивать покрытие и первые интервалы установок. Память проверяет навигацию, не бизнес-корректность расчётов."
+    "note":"Инструкция: docs/operations/revenue-research.md; инструменты: scripts/research/revenue-extract.sql, revenue-decline.py, maintenance-revenue.py, validate-revenue.py. Сценарий цены игрушки: toy-price-scenario.mjs, READ ONLY, исторические закладки и штатный ownerMonthReport; прибыль по аппаратам до общих расходов. Только чтение и отдельный frozen JSON. Учётные данные, фото, рабочие выгрузки и результаты с пользовательскими данными в Git не включать. Незакрытый период не ноль; сравнивать покрытие и первые интервалы установок. Память проверяет навигацию, не бизнес-корректность расчётов."
   },
   {
     "id":"counter-photo-checks", "title":"Сверка показаний с фото и почасовая копия прода", "keywords":"ocr ии распознавание сверка фото счётчиков счетчиков почасовой vpn доступ прод",
