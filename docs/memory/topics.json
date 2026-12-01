@@ -3,7 +3,7 @@
     "id":"cash-collections", "title":"Инкассация, мешки наличных и сверка по техникам", "keywords":"инкассация мешок наличные пересчет пересчёт сверка недостача излишек cash collection",
     "entry":["web/src/screens/CashCollections.tsx","api/src/routes/cashCollections.ts","api/src/commands/cashCollections.ts"],
     "related":["api/src/migrations/025_cash_collections.sql","api/src/commands/dayClose.ts","api/src/commands/expenses.ts","api/src/db/pool.ts"],
-    "tests":["api/tests/cash_collections.test.ts"], "decisions":["093","094","108"],
+    "tests":["api/tests/cash_collections.test.ts","scripts/allocate-terminal-test-games.test.mjs"], "decisions":["093","094","108","127"],
     "note":"С 01.11.2026, нулевой входящий остаток; TECHNICIAN-расходы из своей налички. Плитка показывает живой текущий период с последней инкассации, историю и возможность пересчёта сразу при получении. Старый снимок и поздние корректировки сохраняются. Аудит вариантов безнала 29.11.2026 — CURRENT; перед сравнением мешков учитывать отдельно подтверждённые дополнительные передачи и проверять, не учтены ли они уже расходом/переводом. Тесту нужна доказанно отдельная БД (cash_collections_test_* или apixspb_test); helpers пересоздаёт схему."
   },
   {
@@ -11,7 +11,7 @@
     "entry":["web/src/screens/ServiceForm.tsx","api/src/routes/services.ts","api/src/commands/services.ts"],
     "related":["api/src/domain/counterChain.ts","api/src/domain/counterMonotonicity.ts","api/src/domain/referenceCalc.ts","api/src/routes/serviceVisitPhotos.ts","api/src/migrations/027_service_visit_photos.sql","web/src/calc.ts","web/src/photoBytes.ts","web/src/db.ts","web/src/sync.ts","web/src/screens/admin/PhotosTab.tsx","web/src/components/PreviousService.tsx"],
     "tests":["api/tests/counter_cascade.test.ts","api/tests/counter_divisor.test.ts","api/tests/counter_monotonicity.test.ts","api/tests/service_log.test.ts","api/tests/service_visit_photos.test.ts"],
-    "decisions":["001","004","007","013","027","059","101","102","111","116","117"],
+    "decisions":["001","004","007","013","027","059","101","102","111","116","117","127"],
     "note":"Деньги/игры округляются в SQL; перед правкой посмотреть потребителей расчёта и порядок блокировок."
   },
   {
@@ -101,8 +101,8 @@
   {
     "id":"operations", "title":"Запуск, конфигурация, миграции, бэкап и диагностика", "keywords":"запуск прод сервер deploy docker backup бэкап база миграция лог вылет диагностика client events",
     "entry":["README.md","api/src/config.ts","api/src/db/migrate.ts","api/src/commands/clientEvents.ts"],
-    "related":["api/src/routes/clientEvents.ts","web/src/clientLog.ts","api/tests/helpers.ts","backup.sh","scripts/backup-prod-to-local.sh","scripts/research/counter_period_audit.py","scripts/research/counter-period-snapshot.mjs","scripts/research/counter_period_ocr.py","scripts/research/counter_period_report.py","scripts/research/latest-counter-readings.py","scripts/research/latest_counter_report.py"],
-    "tests":["api/tests/client_events.test.ts","api/tests/concurrency.test.ts","scripts/backup-prod-to-local.test.py"], "decisions":["036","040","077","078","087","088","089","103","104","113","123","124","125","126"],
+    "related":["api/src/routes/clientEvents.ts","web/src/clientLog.ts","api/tests/helpers.ts","backup.sh","scripts/backup-prod-to-local.sh","scripts/research/counter_period_audit.py","scripts/research/counter-period-snapshot.mjs","scripts/research/counter_period_ocr.py","scripts/research/counter_period_report.py","scripts/research/latest-counter-readings.py","scripts/research/latest_counter_report.py","scripts/allocate-terminal-test-games.mjs"],
+    "tests":["api/tests/client_events.test.ts","api/tests/concurrency.test.ts","scripts/backup-prod-to-local.test.py","scripts/allocate-terminal-test-games.test.mjs"], "decisions":["036","040","077","078","087","088","089","103","104","113","123","124","125","126","127"],
     "note":"Бэкап перенесён с Mail.ru на локальный ПК: DECISION-123, отдельные ежедневные архивы и все фото, не путать с восстановлением локального сайта. Если есть LOCAL-README.md — начать с него. Не применять Linux-команды к Windows по памяти. Тестовый helpers пересоздаёт схему; сначала проверить отдельную тестовую БД."
   },
   {
