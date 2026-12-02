@@ -4,13 +4,13 @@ import { auditInsert, auditUpdate, type Actor } from '../lib/audit.js';
 import { badRequest, conflict, notFound } from '../lib/errors.js';
 import { assertAdmin } from '../lib/scope.js';
 
-export const CASH_START = '2026-11-01';
+export const CASH_START = '2026-12-01';
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow' }).format(new Date());
 function date(value: string) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)
     || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value
     || value < CASH_START || value > today()) {
-    throw badRequest('INVALID_DATE', 'Укажите существующую дату с 01.11.2026 по сегодня');
+    throw badRequest('INVALID_DATE', 'Укажите существующую дату с 01.12.2026 по сегодня');
   }
 }
 // Integer kopecks throughout: never sum money with floating point.
