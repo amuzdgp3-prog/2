@@ -1,19 +1,21 @@
 # Текущее состояние
 
-02.12: таблица ноября, 110 аппаратов; безнал iVend проверен по 111 точным
-окнам, ID/время/суммы OK. Файл без операций. Метод: counter-revenue-audit.md;
-данные: backups/analyses/november-machine-table-20261202/.
+02.12: затраты с прода без SALARY: 31 INSERT локально, 165 зарплат неизменны.
+Бэкап/репетиция/БД/API OK. docs/operations/partial-expense-copy.md;
+backups/from-prod/expenses-nosalary-20261202/.
+
+02.12: ноябрь, 110 аппаратов, 111 точных окон iVend; ID/время/суммы OK.
+Файл без операций; backups/analyses/november-machine-table-20261202/.
 
 02.12: расчётные минусы/крайние показания: read-only, БД не менялась.
 Метод: docs/operations/cash-deficit-research.md. Доказательства:
 backups/analyses/cash-deficit-research-20261201/ и endpoint-revenue-20261201/.
 Тарифы/передачи требуют первичных оснований; реализация отдельно.
 
-01.12: безнал ноября и октябрьских начал:830 интервалов/110 аппаратов,
-iVend/ID/время OK, тесты4/4; БД не менялась. Доказательства/исключения:
+01.12: безнал 830 интервалов/110 аппаратов, тесты4/4; БД без правок.
 backups/analyses/cashless-period-november-20261201/.
 
-01.12: мягкая игрушка 32₽, сценарий ноября без правки БД; отчёт Pages.
+01.12: игрушка 32₽, сценарий ноября без правки БД; Pages.
 Сверка/нулевой сценарий OK. backups/analyses/soft-toy32-november-20261201/.
 
 01.12: локально восстановлен снимок17:00, до DECISION-127; в19:49 адресно
@@ -37,8 +39,8 @@ backups/local-restore-20261201-1700/, backups/analyses/machine127-cashless-20261
 owner-confirmations.json,visual-reviews.json,final-report.json. №150 без нового
 обслуживания; октябрьскую привязку не расширять. Правки прода — отдельное поручение.
 
-30.11: бэкап на ПК вместо Mail.ru — DECISION-123, c8106c8; таймер22:15,
-дампы30дней+фото, восстановление/сверка OK, тесты4/4. docs/operations/local-backup.md.
+30.11: бэкап ПК — DECISION-123, c8106c8; 22:15, дампы30д+фото.
+Сверка/тесты4/4 OK. docs/operations/local-backup.md.
 
 29.11: ранний ноябрьский безнал №150 — DECISION-122, 22e7def, прод/локально.
 Бэкап/аудит/сверка OK; до следующего обслуживания — открытый интервал.
@@ -47,8 +49,8 @@ owner-confirmations.json,visual-reviews.json,final-report.json. №150 без н
 29.11: варианты безнала/SQL и синхронизация до DECISION-122 проверены;
 передача только аналитически. backups/analyses/cashless-variants-20261129/verified.json.
 
-25.11: терминалы №101–105 и сводка — DECISION-121/120, ce567b2/b017949,
-GitHub/прод/локально, проверки OK. Откат и доказательства — в решениях.
+25.11: терминалы №101–105/сводка — DECISION-121/120, ce567b2/b017949,
+GitHub/прод/локально, проверки OK.
 
 24.11: анализ выручки — docs/operations/revenue-research.md; данные вне Git.
 
