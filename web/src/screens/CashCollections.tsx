@@ -18,7 +18,6 @@ type Collection = {
 type Overview = { start: string; technicians: Technician[]; history: Collection[] };
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow' }).format(new Date());
 const rub = (value: string) => `${Number(value).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₽`;
-const next = (value: string) => new Date(Date.parse(value) + 86400000).toISOString().slice(0, 10);
 const categories: Record<string, string> = { SALARY: 'Зарплата', FUEL: 'Бензин', OTHER: 'Прочие расходы', CARD: 'Передано на карту' };
 const message = (error: unknown) => error instanceof Error ? error.message : 'Не удалось выполнить операцию';
 
@@ -50,7 +49,7 @@ function Breakdown({ data }: { data: Calculation }) {
 }
 
 function TechnicianCard({ technician, history, onSaved }: { technician: Technician; history: Collection[]; onSaved: () => Promise<void> }) {
-  const from = technician.last_to ? next(technician.last_to) : '2026-11-01';
+  const from = technician.current.from;
   const [open, setOpen] = useState(false);
   const [to, setTo] = useState(today);
   const [preview, setPreview] = useState<Calculation | null>(null);
@@ -170,7 +169,7 @@ export default function CashCollectionsScreen() {
   }, []);
   return <>
     <h2>Инкассация</h2>
-    <p className="muted">Учёт с 01.11.2026, начальный остаток — 0 ₽. Только наличные по обслуживаниям, за вычетом зарплаты и расходов техника из собранных денег. Расчёт по данным программы; перед фиксацией дождитесь отправки записей с телефона.</p>
+    <p className="muted">Учёт с {data ? formatDate(data.start) : '01.12.2026'}, начальный остаток — 0 ₽. Только наличные по обслуживаниям, за вычетом зарплаты и расходов техника из собранных денег. Расчёт по данным программы; перед фиксацией дождитесь отправки записей с телефона.</p>
     {error && <p role="alert" className="error">{error} <button onClick={() => void load()}>Обновить</button></p>}
     {!data && !error && <p>Загрузка…</p>}
     {data && <>
