@@ -4,6 +4,7 @@ dist/
 data/photos/
 *.tsbuildinfo
 backups/
+outputs/
 .import-fedor-images/
 scripts/.telegram-relay-state.json
 scripts/telegram-relay.log
