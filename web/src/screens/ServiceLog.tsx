@@ -8,35 +8,17 @@ import { PhotoThumbnail } from '../components/ui/PhotoLightbox';
 import { ToyCostIndicator } from '../components/ui/ToyCostIndicator';
 import { serviceToyCost, type ServiceToyCost } from '../serviceToyCost';
 import { adviceText, clawVerdict, formatVolts, payoutBand, type ClawAdviceResult, type ClawVerdict } from '../clawAdvice';
+import { ServiceLogDetail } from './ServiceLogDetail';
+import type { ServiceHistoryEntry, ServiceToy as ToyLine } from '../serviceHistory';
 
-interface ToyLine {
-  toyId: number;
-  name: string;
-  quantity: number;
-  unitCost: string;
-}
-
-interface ServiceLogRow {
-  id: number;
-  occurred_at: string;
-  machine_number: string;
+interface ServiceLogRow extends ServiceHistoryEntry {
   machine_model: string;
   address: string | null;
   technician_name: string | null;
-  game_counter: number;
-  prize_counter: number;
-  test_games: number;
-  price_per_game_snapshot: string;
   counter_divisor_applied: string;
-  new_games: string;
-  revenue: string;
-  cash_amount: string;
-  cashless_amount: string;
-  toy_cost: string;
   revenue_to_cost_ratio: string | null;
   notes: string;
   photo_object_key: string;
-  toys: ToyLine[] | null;
   prev_occurred_at: string | null;
   prev_game_counter: number | null;
   prev_prize_counter: number | null;
@@ -164,7 +146,7 @@ function ClawChangeDetail({ change }: { change: ClawChange }) {
  * Service. Одна и та же таблица на десктопе и на телефоне (DECISION-082, заменяет раздельные
  * раскладки из DECISION-053/054): дата/время, «№ адрес», счётчик, новых игр, выручка (под ней нал и безнал),
  * себестоимость с разбивкой по игрушкам, затраты (доля и статус отдачи), техник, фото, комментарий. Остальные цифры —
- * по тапу на строку, в ServiceDetail. */
+ * по тапу на строку, в ServiceLogDetail. */
 export default function ServiceLogScreen() {
   const [rows, setRows] = useState<ServiceLogRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -362,7 +344,9 @@ export default function ServiceLogScreen() {
                   {isOpen && (
                     <tr>
                       <td colSpan={14} style={{ padding: 0 }}>
-                        <ServiceDetail row={row} periodDays={periodDays} toyCost={toyCost} />
+                        <ServiceLogDetail row={row} periodDays={periodDays} toyCost={toyCost}
+                          hasPrevious={row.prev_occurred_at !== null} notes={row.notes}
+                          clawDetail={row.claw_change ? <ClawChangeDetail change={row.claw_change} /> : null} />
                       </td>
                     </tr>
                   )}
@@ -396,7 +380,7 @@ export default function ServiceLogScreen() {
 }
 
 /** Себестоимость в ячейке журнала: итог и под ним по строке на игрушку — название, штуки, цена
- * за штуку. Отдельно от ToyList, который показывает сумму по позиции в раскрытой карточке. */
+ * за штуку. Подробное сравнение загрузок вынесено в ServiceLogDetail. */
 function CostCell({ toys, total }: { toys: ToyLine[] | null; total: string }) {
   return (
     <div>
@@ -406,85 +390,6 @@ function CostCell({ toys, total }: { toys: ToyLine[] | null; total: string }) {
           {toy.name} · {toy.quantity} шт × {formatMoney(toy.unitCost)} ₽
         </div>
       ))}
-    </div>
-  );
-}
-
-/** Расход игрушек в столбик — по одной на строку, а не одной длинной строкой через запятую,
- * которая на телефоне переносилась куда придётся и её было тяжело читать построчно. */
-function ToyList({ toys }: { toys: ToyLine[] | null }) {
-  if (!toys || toys.length === 0) return <span className="muted">—</span>;
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 3, marginTop: 4 }}>
-      {toys.map((toy) => (
-        <div key={toy.toyId} className="mono" style={{ fontSize: 12 }}>
-          {toy.name} ×{toy.quantity} — {formatMoney(String(Number(toy.quantity) * Number(toy.unitCost)))} ₽
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Полная карточка обслуживания при раскрытии строки — себестоимость и разбивка по игрушкам (в
- * штуках и в рублях), плюс что было на прошлом обслуживании этой же цепочки и как текущее к нему
- * относится (Δ по дням и по счётчику). Общая и для табличной, и для карточной раскладки. */
-function ServiceDetail({ row, periodDays, toyCost }: { row: ServiceLogRow; periodDays: number | null; toyCost: ServiceToyCost }) {
-  const hasPrev = row.prev_occurred_at !== null;
-  return (
-    <div className="readonly-prev" style={{ margin: '10px 0 0' }}>
-      <div className={`tci-verdict tci-${toyCost.view.level}`}>
-        <ToyCostIndicator status={toyCost.view} />
-        <p>{toyCost.explanation}</p>
-      </div>
-      {row.claw_change && <ClawChangeDetail change={row.claw_change} />}
-      <div className="grid-2" style={{ gap: 16 }}>
-        <div>
-          <div className="lbl">ЭТО ОБСЛУЖИВАНИЕ</div>
-          <div className="grid">
-            <div className="cell"><b className="mono">{row.game_counter}</b><span>счётчик игр</span></div>
-            <div className="cell"><b className="mono">{row.prize_counter}</b><span>счётчик призов</span></div>
-            <div className="cell"><b className="mono">{row.test_games}</b><span>тестовых игр</span></div>
-            <div className="cell"><b className="mono">{formatMoney(row.price_per_game_snapshot)} ₽</b><span>цена игры</span></div>
-            <div className="cell"><b className="mono">{formatMoney(row.cash_amount)} ₽</b><span>нал</span></div>
-            <div className="cell"><b className="mono">{formatMoney(row.cashless_amount)} ₽</b><span>безнал</span></div>
-          </div>
-          <div className="muted" style={{ marginTop: 10, fontSize: 12 }}>Игрушки:</div>
-          <ToyList toys={row.toys} />
-          <div className="mono" style={{ marginTop: 6, fontSize: 12 }}>
-            Себестоимость игрушек: <b>{formatMoney(row.toy_cost)} ₽</b>
-          </div>
-          {row.notes && (
-            <div className="muted wrap" style={{ marginTop: 6, fontSize: 12 }}>Комментарий: {row.notes}</div>
-          )}
-        </div>
-
-        <div>
-          <div className="lbl">ПРОШЛОЕ ОБСЛУЖИВАНИЕ</div>
-          {!hasPrev ? (
-            <p className="muted" style={{ marginTop: 4 }}>Это первое обслуживание в цепочке аппарата — сравнивать не с чем.</p>
-          ) : (
-            <>
-              <div className="grid">
-                <div className="cell">
-                  <b className="mono">{formatDate(row.prev_occurred_at as string)}</b>
-                  <span>дата</span>
-                </div>
-                <div className="cell"><b className="mono">{row.prev_game_counter}</b><span>счётчик игр</span></div>
-                <div className="cell"><b className="mono">{formatMoney(row.prev_revenue ?? '0')} ₽</b><span>выручка</span></div>
-                <div className="cell"><b className="mono">{formatMoney(row.prev_toy_cost ?? '0')} ₽</b><span>себест. игрушек</span></div>
-                <div className="cell"><b className="mono">{periodDays ?? '—'} дн.</b><span>прошло с прошлого раза</span></div>
-              </div>
-              <div className="muted" style={{ marginTop: 10, fontSize: 12 }}>Игрушки в прошлый раз:</div>
-              <ToyList toys={row.prev_toys} />
-              <div className="mono" style={{ marginTop: 6, fontSize: 12 }}>
-                Δ счётчик: <b>+{row.game_counter - (row.prev_game_counter ?? row.game_counter)}</b>
-                {' · '}
-                Δ выручка: <b>{formatMoney(String(Number(row.revenue) - Number(row.prev_revenue ?? 0)))} ₽</b>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
     </div>
   );
 }

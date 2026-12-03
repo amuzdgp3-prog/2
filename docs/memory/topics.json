@@ -92,11 +92,48 @@
     "note":"Не включать реальные отправки для проверки памяти; наличие кода не доказывает живую доставку."
   },
   {
-    "id":"ui", "title":"Интерфейс, навигация, журнал, таблицы и стили", "keywords":"интерфейс дизайн ui css таблица журнал телефон мобильный экран navigation layout дата даты формат date",
-    "entry":["web/src/App.tsx","web/src/styles.css","web/src/screens/ServiceLog.tsx"],
-    "related":["web/src/screens/Dashboard.tsx","web/src/screens/admin/index.tsx","web/src/screens/admin/index.css","web/src/components/ui/PhotoLightbox.tsx","web/src/dateFormat.ts"],
-    "tests":["api/tests/design_screens.test.ts","api/tests/ui_feedback.test.ts","api/tests/service_log.test.ts","api/tests/date_format.test.ts"], "decisions":["016","019","029","042","053","054","082","090","095","096","106","107","112"],
-    "note":"Журнал на телефоне остаётся таблицей. Проверки исходников не заменяют визуальную проверку интерфейса."
+    "id": "ui",
+    "title": "Интерфейс, навигация, журнал, таблицы и стили",
+    "keywords": "интерфейс дизайн ui css таблица журнал телефон мобильный экран navigation layout дата даты формат date",
+    "entry": [
+      "web/src/App.tsx",
+      "web/src/styles.css",
+      "web/src/screens/ServiceLog.tsx"
+    ],
+    "related": [
+      "web/src/screens/Dashboard.tsx",
+      "web/src/screens/admin/index.tsx",
+      "web/src/screens/admin/index.css",
+      "web/src/components/ui/PhotoLightbox.tsx",
+      "web/src/dateFormat.ts",
+      "web/src/screens/ServiceLogDetail.tsx",
+      "web/src/screens/ServiceLogDetail.css",
+      "web/src/serviceHistory.ts"
+    ],
+    "tests": [
+      "api/tests/design_screens.test.ts",
+      "api/tests/ui_feedback.test.ts",
+      "api/tests/service_log.test.ts",
+      "api/tests/date_format.test.ts",
+      "api/tests/service_history.test.ts"
+    ],
+    "decisions": [
+      "016",
+      "019",
+      "029",
+      "042",
+      "053",
+      "054",
+      "082",
+      "090",
+      "095",
+      "096",
+      "106",
+      "107",
+      "112",
+      "129"
+    ],
+    "note": "Журнал на телефоне остаётся таблицей. Раскрытие по строке: текущее + два предыдущих визита той же установки; service_history.test без БД. Проверки исходников не заменяют визуальную проверку интерфейса."
   },
   {
     "id":"operations", "title":"Запуск, конфигурация, миграции, бэкап и диагностика", "keywords":"запуск прод сервер deploy docker backup бэкап база миграция лог вылет диагностика client events",

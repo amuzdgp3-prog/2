@@ -1,0 +1,58 @@
+/* Область раскрытой строки: не наследует ширину, hover и sticky-заголовки таблицы журнала. */
+.service-log-detail { width: min(1100px, calc(100vw - 64px)); margin: 12px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); white-space: normal; }
+.service-log-detail .tci-verdict { margin-bottom: 4px; }
+.service-log-detail h3 { margin: 0; font-family: var(--f-body); font-size: 14px; font-weight: 650; }
+.service-log-detail .sld-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 24px; }
+.service-log-detail .sld-section { min-width: 0; padding: 18px 0; }
+.service-log-detail .sld-finance { grid-column: 1 / -1; border-bottom: 1px solid var(--line-soft); }
+.service-log-detail .sld-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 16px; }
+.service-log-detail .sld-heading > span { color: var(--ink-soft); font-size: 12px; }
+.service-log-detail .sld-layout .sld-toys { grid-column: 1 / -1; border-top: 1px solid var(--line-soft); padding-bottom: 0; }
+.table-wrap .service-log-detail table.sld-table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: separate; border-spacing: 0; margin: 12px 0 0; background: transparent; font-size: 13px; }
+.table-wrap .service-log-detail table.sld-table th, .table-wrap .service-log-detail table.sld-table td { white-space: normal; overflow-wrap: anywhere; padding: 10px 8px; text-align: right; vertical-align: middle; border: 0; border-bottom: 1px solid var(--line-soft); font-variant-numeric: tabular-nums; background: transparent; }
+.table-wrap .service-log-detail table.sld-table thead th { position: static; top: auto; z-index: auto; box-shadow: none; font-size: 12px; color: var(--ink-soft); }
+.table-wrap .service-log-detail table.sld-table th:first-child { width: 34%; text-align: left; padding-left: 0; }
+.table-wrap .service-log-detail table.sld-table tbody th { color: var(--ink); font-weight: 400; }
+.table-wrap .service-log-detail table.sld-table tbody tr, .table-wrap .service-log-detail table.sld-table tbody tr:hover { background: transparent; }
+.table-wrap .service-log-detail table.sld-table tbody tr:last-child > * { border-bottom: 0; }
+.table-wrap .service-log-detail table.sld-table small { display: block; color: var(--ink-soft); font-size: 11px; font-weight: 400; margin-top: 3px; }
+.table-wrap .service-log-detail table.sld-table .sld-current, .table-wrap .service-log-detail table.sld-table tr.sld-current > * { background: color-mix(in srgb, var(--good-soft) 48%, var(--surface)); }
+.table-wrap .service-log-detail .sld-finance-table th:first-child { width: 26%; }
+.table-wrap .service-log-detail .sld-finance-table td > small { white-space: nowrap; }
+.table-wrap .service-log-detail .sld-finance-table tr.sld-current > :first-child { padding-left: 10px; border-radius: var(--r-md) 0 0 var(--r-md); }
+.table-wrap .service-log-detail .sld-finance-table tr.sld-current > :last-child { border-radius: 0 var(--r-md) var(--r-md) 0; }
+.table-wrap .service-log-detail table.sld-table tfoot > tr > * { border-top: 1px solid var(--line); border-bottom: 0; font-weight: 650; }
+.service-log-detail .sld-context { grid-column: 2; grid-row: 2; align-self: start; margin: 18px 0; padding: 16px; background: var(--surface); border-radius: var(--r-md); border: 1px solid var(--line-soft); display: grid; gap: 16px; }
+.service-log-detail .sld-context .claw-detail { margin: 10px 0 0; font-size: 13px; gap: 8px; }
+.service-log-detail .sld-context .claw-detail > div { display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+.service-log-detail .sld-context .claw-detail .muted { flex-basis: 100%; }
+.service-log-detail .sld-context .claw-verdict { margin-left: 0; }
+.service-log-detail .sld-context dl { margin: 0; }
+.service-log-detail .sld-context dl > div { display: flex; justify-content: space-between; gap: 12px; }
+.service-log-detail .sld-context dt { color: var(--ink-soft); font-size: 12px; }
+.service-log-detail .sld-context dd { margin: 0; font-weight: 600; }
+.service-log-detail .sld-context p { margin: 8px 0 0; overflow-wrap: anywhere; font-size: 13px; }
+.service-log-detail .sld-status, .service-log-detail .sld-note { color: var(--ink-soft); font-size: 12px; }
+.service-log-detail .sld-status p { margin: 10px 0 0; }
+.service-log-detail .sld-status [role=alert] { margin-top: 10px; color: var(--bad); }
+.service-log-detail .sld-mobile-label { display: none; }
+@media (min-width: 900px) {
+  .service-log-detail { width: min(1100px, calc(100vw - 288px)); }
+}
+@media (max-width: 760px) {
+  .service-log-detail { margin: 8px; padding: 14px; width: calc(100vw - 50px); }
+  .service-log-detail .sld-layout { grid-template-columns: minmax(0, 1fr); }
+  .service-log-detail .sld-context { grid-column: 1; grid-row: 4; margin: 0; }
+  .service-log-detail .sld-layout .sld-toys { margin-bottom: 18px; }
+  .table-wrap .service-log-detail table.sld-table td, .table-wrap .service-log-detail table.sld-table th { padding: 10px 4px; font-size: 12px; }
+  .table-wrap .service-log-detail .sld-finance-table td { white-space: nowrap; }
+}
+@media (max-width: 440px) {
+  .service-log-detail .sld-desktop-label { display: none; }
+  .service-log-detail .sld-mobile-label { display: inline; }
+}
+@media (max-width: 390px) {
+  .service-log-detail { padding: 10px; }
+  .table-wrap .service-log-detail .sld-finance-table td { white-space: normal; }
+  .table-wrap .service-log-detail .sld-finance-table th:first-child { width: 25%; }
+}
