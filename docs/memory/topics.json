@@ -180,12 +180,12 @@
       "029",
       "120"
     ],
-    "note": "Дневная плитка только ADMIN, между KPI и рейтингами. Общий расчёт Telegram; обновление видимой сводки раз в 5 секунд. Старые периоды, scope и ROI сохранены."
+    "note": "Перед KPI — мониторинг связи и суток без безналичных продаж (130), вход через тему terminal-monitoring. Дневная плитка только ADMIN, между KPI и рейтингами; общий расчёт Telegram. Обновление видимой сводки5сек. Старые периоды, scope и ROI сохранены."
   },
 {
   "id": "terminal-monitoring",
   "title": "Мониторинг связи и отсутствия продаж привязанных терминалов",
-  "keywords": "мониторинг связь отключения нестабильно без продаж сутки терминал ivend monitoring connectivity offline",
+  "keywords": "сводка мониторинг связь отключения нестабильно без продаж сутки терминал ivend monitoring connectivity offline",
   "entry": [
     "api/src/commands/terminalMonitoring.ts",
     "api/src/domain/terminalConnectivity.ts",
