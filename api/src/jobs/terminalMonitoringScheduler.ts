@@ -13,7 +13,9 @@ export function startTerminalMonitoringScheduler(): () => void {
     finally { running = false; }
   };
   void tick();
-  const timer = setInterval(() => { void tick(); }, 5 * 60_000);
+  // The DB lease enforces 5-minute provider polling. A minute tick preserves
+  // that cadence when the process restarts just before the next fetch is due.
+  const timer = setInterval(() => { void tick(); }, 60_000);
   timer.unref();
   return () => clearInterval(timer);
 }
