@@ -40,6 +40,15 @@ test('a fresh device message closes an unpaired journal loss', () => {
   assert.equal(result.offlineNow, false);
 });
 
+test('an outage spanning a transfer counts only the time on the new placement', () => {
+  const result = metrics([
+    { at: now - 5 * HOUR, kind: 'LOST' }, { at: now - HOUR, kind: 'RESTORED' },
+  ], { bindingStart: now - 3 * HOUR });
+  assert.equal(result.offlineMinutes24h, 120);
+  assert.equal(result.outages24h, 1);
+  assert.equal(result.offlineNow, false);
+});
+
 test('Moscow calendar days are counted independently; incomplete leading history is explicit', () => {
   const result = metrics([{ at: now - 3 * DAY, kind: 'LOST' }, { at: now - 2 * HOUR, kind: 'RESTORED' }]);
   assert.equal(result.problemDays7d, 4);

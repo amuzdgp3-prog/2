@@ -9,11 +9,13 @@ export function connectionMetrics(input: {
 }) {
   const { now, bindingStart, lastSeen } = input;
   const since = Math.max(bindingStart, input.historyFrom);
-  const events = input.events.filter(e => e.at >= since && e.at <= now)
+  // A loss may begin on the previous placement and end on this one. Keep its
+  // state transition, then clip duration to the current binding below.
+  const events = input.events.filter(e => e.at >= input.historyFrom && e.at <= now)
     .sort((a, b) => a.at - b.at || (a.kind === b.kind ? 0 : a.kind === 'LOST' ? -1 : 1));
   const intervals: Interval[] = [];
   let open: number | null = null;
-  let historyIncomplete = events[0]?.kind === 'RESTORED';
+  let historyIncomplete = events[0]?.kind === 'RESTORED' && events[0].at >= since;
   for (const event of events) {
     if (event.kind === 'LOST') open ??= event.at;
     else if (open !== null) {
