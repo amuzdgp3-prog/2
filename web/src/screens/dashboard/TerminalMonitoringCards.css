@@ -1,0 +1,32 @@
+.terminal-monitor { margin-bottom: 20px; }
+.terminal-monitor-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 16px; font-size: 12px; margin-bottom: 9px; }
+.terminal-monitor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.terminal-monitor-card { min-width: 0; padding: 17px; }
+.terminal-monitor-attention { border-top: 3px solid var(--bad); padding-top: 15px; }
+.terminal-monitor-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.terminal-monitor-heading h2 { font-size: 18px; line-height: 1.4; margin: 0; }
+.terminal-monitor-count { font-size: 32px; line-height: 1.1; }
+.terminal-monitor-description { font-size: 12px; margin: 9px 0 12px; }
+.terminal-monitor-list { list-style: none; padding: 0; margin: 0; max-height: 440px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.terminal-monitor-list:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.terminal-monitor-row { border-top: 1px solid var(--line); padding: 12px 3px 12px 0; overflow-wrap: anywhere; }
+.terminal-monitor-identity { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; }
+.terminal-monitor-serial { font-size: 12px; color: var(--ink-soft); }
+.terminal-monitor-serial strong { color: var(--ink); }
+.terminal-monitor-address { margin-top: 7px; font-size: 14px; line-height: 1.45; }
+.terminal-monitor-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.terminal-monitor-tags:empty { display: none; }
+.terminal-monitor-tag { background: var(--paper-deep); color: var(--ink-soft); border-radius: 4px; padding: 3px 7px; font-size: 11px; }
+.terminal-monitor-offline { color: var(--bad); background: var(--bad-soft); }
+.terminal-monitor-unstable { color: var(--warn); background: var(--warn-soft); }
+.terminal-monitor-metrics { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 9px; font-size: 12px; }
+.terminal-monitor-detail { font-size: 11px; line-height: 1.5; margin-top: 7px; }
+.terminal-monitor-note { font-size: 11px; line-height: 1.5; margin: 10px 0 0; }
+.terminal-monitor-empty { margin: 16px 0; font-size: 13px; }
+@media (max-width: 700px) {
+  .terminal-monitor-grid { grid-template-columns: minmax(0, 1fr); }
+  .terminal-monitor-card { padding: 14px; }
+  .terminal-monitor-attention { padding-top: 12px; }
+  .terminal-monitor-heading h2 { font-size: 17px; }
+  .terminal-monitor-list { max-height: 400px; }
+}

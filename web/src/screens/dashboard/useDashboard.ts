@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api';
 import type { DailySummary, DashboardData } from './types';
+import type { TerminalMonitoringReport } from './terminalMonitoringTypes';
 
 /** One refresh at a time, no background polling in hidden tabs, no writes or Telegram sends. */
 export function useDashboard(userId: number | undefined, isAdmin: boolean) {
@@ -8,6 +9,8 @@ export function useDashboard(userId: number | undefined, isAdmin: boolean) {
   const [daily, setDaily] = useState<DailySummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dailyError, setDailyError] = useState<string | null>(null);
+  const [monitoring, setMonitoring] = useState<TerminalMonitoringReport | null>(null);
+  const [monitoringError, setMonitoringError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -16,13 +19,16 @@ export function useDashboard(userId: number | undefined, isAdmin: boolean) {
     setDaily(null);
     setError(null);
     setDailyError(null);
+    setMonitoring(null);
+    setMonitoringError(null);
     const refresh = async () => {
       if (running || !active) return;
       running = true;
       try {
-        const [dashboardResult, dailyResult] = await Promise.allSettled([
+        const [dashboardResult, dailyResult, monitoringResult] = await Promise.allSettled([
           api.get<DashboardData>('/api/dashboard'),
           isAdmin ? api.get<DailySummary>('/api/admin/daily-summary') : Promise.resolve(null),
+          api.get<TerminalMonitoringReport>('/api/dashboard/terminal-monitoring'),
         ]);
         if (!active) return;
         if (dashboardResult.status === 'fulfilled') {
@@ -33,6 +39,10 @@ export function useDashboard(userId: number | undefined, isAdmin: boolean) {
           setDaily(dailyResult.value);
           setDailyError(null);
         } else setDailyError('Не удалось обновить итоги дня. Повторяем автоматически.');
+        if (monitoringResult.status === 'fulfilled') {
+          setMonitoring(monitoringResult.value);
+          setMonitoringError(null);
+        } else setMonitoringError('Не удалось обновить мониторинг. Повторяем автоматически.');
       } finally { running = false; }
     };
     const resume = () => { if (document.visibilityState === 'visible') void refresh(); };
@@ -49,5 +59,5 @@ export function useDashboard(userId: number | undefined, isAdmin: boolean) {
       window.removeEventListener('online', resume);
     };
   }, [userId, isAdmin]);
-  return { data, daily, error, dailyError };
+  return { data, daily, error, dailyError, monitoring, monitoringError };
 }

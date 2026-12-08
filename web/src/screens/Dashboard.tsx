@@ -1,6 +1,7 @@
 import { useAuth } from '../auth';
 import { useDashboard } from './dashboard/useDashboard';
 import { DailySummaryCard } from './dashboard/DailySummaryCard';
+import { TerminalMonitoringCards } from './dashboard/TerminalMonitoringCards';
 import type { RevenueRow, RoiRow, RevenueParts, RevenuePeriod } from './dashboard/types';
 import './dashboard/Dashboard.css';
 import { formatMoney } from '../calc';
@@ -49,7 +50,7 @@ function RankedTable({ title, rows, metric }: { title: string; rows: RevenueRow[
 export default function DashboardScreen() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
-  const { data, daily, error, dailyError } = useDashboard(user?.id, isAdmin);
+  const { data, daily, error, dailyError, monitoring, monitoringError } = useDashboard(user?.id, isAdmin);
   if (!data) return error ? <div className="alert error" role="status">{error}</div> : <p className="muted">Загрузка…</p>;
   const periods: Array<[RevenuePeriod, string]> = [
     ['monthToDate', 'С начала месяца'], ['weekToDate', 'За текущую неделю'],
@@ -59,6 +60,7 @@ export default function DashboardScreen() {
   return (
     <>
       {error && <div className="alert error" role="status">{error} Показаны последние полученные данные.</div>}
+      <TerminalMonitoringCards data={monitoring} error={monitoringError} />
       <div className="kpi-row dashboard-kpis">
         <div className="kpi">
           <div className="lbl">Активных аппаратов</div>

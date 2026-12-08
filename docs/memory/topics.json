@@ -181,5 +181,33 @@
       "120"
     ],
     "note": "Дневная плитка только ADMIN, между KPI и рейтингами. Общий расчёт Telegram; обновление видимой сводки раз в 5 секунд. Старые периоды, scope и ROI сохранены."
-  }
+  },
+{
+  "id": "terminal-monitoring",
+  "title": "Мониторинг связи и отсутствия продаж привязанных терминалов",
+  "keywords": "мониторинг связь отключения нестабильно без продаж сутки терминал ivend monitoring connectivity offline",
+  "entry": [
+    "api/src/commands/terminalMonitoring.ts",
+    "api/src/domain/terminalConnectivity.ts",
+    "web/src/screens/dashboard/TerminalMonitoringCards.tsx"
+  ],
+  "related": [
+    "api/src/domain/terminalMonitoring.ts",
+    "api/src/integrations/ivendMonitoring.ts",
+    "api/src/routes/terminalMonitoring.ts",
+    "api/src/jobs/terminalMonitoringScheduler.ts",
+    "api/src/migrations/029_terminal_monitoring.sql",
+    "web/src/screens/dashboard/useDashboard.ts"
+  ],
+  "tests": [
+    "api/tests/terminal_connectivity.test.ts",
+    "api/tests/terminal_monitoring.test.ts"
+  ],
+  "decisions": [
+    "130",
+    "120",
+    "076"
+  ],
+  "note": "Только текущие привязки активных установленных аппаратов. Сборщик iVend5мин,сводка5сек; нет связи >1ч,сумма >=2ч/24ч,дни>=2ч/7дат МСК; сутки без продаж — только безнал. Не меняет финансовый импорт. Ошибка сохраняет срез,неизвестное не ноль; новые привязки не наследуют историю прежнего аппарата. Миграция029 прежде API; API-тестам нужна отдельная новая БД."
+}
 ]
