@@ -22,6 +22,8 @@ import { registerTelegramOutboxRoutes } from './routes/telegramOutbox.js';
 import { startDailySummaryScheduler } from './jobs/dailySummaryScheduler.js';
 import { registerServiceRoutes } from './routes/services.js';
 import { registerServiceVisitPhotoRoutes, startVisitPhotoCleanup } from './routes/serviceVisitPhotos.js';
+import { registerTerminalMonitoringRoutes } from './routes/terminalMonitoring.js';
+import { startTerminalMonitoringScheduler } from './jobs/terminalMonitoringScheduler.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -190,6 +192,7 @@ export async function buildServer() {
   await registerCashCollectionRoutes(app);
   await registerClientEventRoutes(app);
   await registerCounterPhotoRoutes(app);
+  await registerTerminalMonitoringRoutes(app);
 
   return app;
 }
@@ -301,8 +304,11 @@ if (isMain) {
       await assertMigrationsApplied();
     }
     const app = await buildServer();
+    let stopMonitoring = () => {};
+    app.addHook('onClose', async () => { stopMonitoring(); });
     await app.listen({ port: config.port, host: config.host });
     startParserScheduler();
+    stopMonitoring = startTerminalMonitoringScheduler();
     startDailySummaryScheduler();
     startVisitPhotoCleanup();
   };

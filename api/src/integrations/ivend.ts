@@ -26,7 +26,7 @@ const GRAPHQL_URL = process.env.IVEND_GRAPHQL_URL ?? 'https://graphql.ivend.pro/
 // a short one, not a real 30-second wait.
 const GRAPHQL_TIMEOUT_MS = Number(process.env.IVEND_GRAPHQL_TIMEOUT_MS ?? 30_000);
 
-async function callGraphQL<T>(
+export async function callGraphQL<T>(
   token: string | null,
   operationName: string,
   query: string,
