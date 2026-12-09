@@ -45,19 +45,28 @@ export function TerminalMonitoringCards({ data, error }: { data: TerminalMonitor
       : data?.stale && ready ? 'Данные iVend не обновлялись более 15 минут. Показан последний полученный срез.' : null,
     data?.unavailableCount ? `Терминалов без подтверждённых данных: ${data.unavailableCount}. Они не включены в списки.` : null,
   ].filter(Boolean);
-  return <section className="terminal-monitor" aria-label="Мониторинг терминалов">
-    <div className="terminal-monitor-caption muted">
-      <span>Только привязанные терминалы{data && ` · ${data.totalBound}`}</span>
-      <span>{ready ? `Данные iVend: ${dateTime(data!.checkedAt)} МСК` : 'Ожидаем данные iVend'}</span>
-    </div>
-    {warnings.length > 0 && <div className="alert warn" role="status">{warnings.map((warning, index) => <div key={index}>{warning}</div>)}</div>}
-    <div className="terminal-monitor-grid">
+  return <details className="card terminal-monitor" aria-label="Мониторинг терминалов">
+    <summary className="terminal-monitor-summary" title="Показать или скрыть списки аппаратов">
+      <span className="terminal-monitor-summary-metric" title="Нет связи более часа или длительные отключения за сутки">
+        <span>Без связи</span><strong className="mono">{ready ? data!.problems.length : '—'}</strong>
+      </span>
+      <span className="terminal-monitor-summary-metric" title="Без безналичных платежей 24 часа и более">
+        <span>Без продаж</span><strong className="mono">{ready ? data!.noSales.length : '—'}</strong>
+      </span>
+      {warnings.length > 0 && <span className="terminal-monitor-warning" role="img" aria-label="Есть предупреждение о данных" title={warnings.join(' ')}>!</span>}
+    </summary>
+    <div className="terminal-monitor-body">
+      <div className="terminal-monitor-caption muted">
+        <span>Только привязанные терминалы{data && ` · ${data.totalBound}`}</span>
+        <span>{ready ? `Данные iVend: ${dateTime(data!.checkedAt)} МСК` : 'Ожидаем данные iVend'}</span>
+      </div>
+      {warnings.length > 0 && <div className="alert warn" role="status">{warnings.map((warning, index) => <div key={index}>{warning}</div>)}</div>}
+      <div className="terminal-monitor-grid">
       {([false, true] as const).map(sales => {
         const rows = sales ? data?.noSales ?? [] : data?.problems ?? [];
-        return <section className={`card terminal-monitor-card ${!sales && rows.length ? 'terminal-monitor-attention' : ''}`} key={String(sales)}
+        return <section className="terminal-monitor-group" key={String(sales)}
           aria-label={sales ? 'Аппараты: сутки без продаж' : 'Проблемы связи'}>
-          <div className="terminal-monitor-heading"><h2>{sales ? 'Аппараты: сутки без продаж' : 'Проблемы связи'}</h2>
-            <strong className="terminal-monitor-count mono">{ready ? rows.length : '—'}</strong></div>
+          <div className="terminal-monitor-heading"><h2>{sales ? 'Аппараты: сутки без продаж' : 'Проблемы связи'}</h2></div>
           <p className="muted terminal-monitor-description">{sales ? 'Без безналичных платежей 24 часа и более.'
             : ready ? `Сейчас нет связи: ${offline} · Длительные отключения: ${unstable}` : 'Нет связи более часа или суммарно от 2 часов за сутки.'}</p>
           {rows.length ? <ul className="terminal-monitor-list" tabIndex={0} aria-label={sales ? 'Список аппаратов без продаж' : 'Список проблемных терминалов'}>
@@ -67,6 +76,7 @@ export function TerminalMonitoringCards({ data, error }: { data: TerminalMonitor
           {!sales && <p className="muted terminal-monitor-note">Нестабильно: от 2 часов без связи за последние 24 часа. Проблемный день: от 2 часов по Москве. После восстановления терминал остаётся в списке, пока превышен суточный порог. Время отключений — по журналу iVend.</p>}
         </section>;
       })}
+      </div>
     </div>
-  </section>;
+  </details>;
 }
