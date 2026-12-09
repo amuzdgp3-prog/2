@@ -134,8 +134,9 @@ export function PhotosTab({ onError }: TabProps) {
       }}>
         <label>Дата<input type="date" value={date} onChange={(event) => { setDate(event.target.value); if (!event.target.value) setDateTo(''); }} /></label>
         <label>По дату<input type="date" value={dateTo} min={date || undefined} disabled={!date} onChange={(event) => setDateTo(event.target.value)} /></label>
-        <label>Техник<select value={technicianId} onChange={(event) => setTechnicianId(event.target.value)}>
-          <option value="">Все техники</option>
+        <label>Исполнитель<select value={technicianId} onChange={(event) => setTechnicianId(event.target.value)}>
+          <option value="">Все</option>
+          <option value="admin">Админ</option>
           {technicians.map((person) => <option key={person.id} value={person.id}>{person.full_name}</option>)}
         </select></label>
         <label>Адрес или № аппарата<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Поиск" /></label>

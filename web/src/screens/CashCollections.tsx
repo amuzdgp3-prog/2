@@ -111,7 +111,7 @@ function TechnicianCard({ technician, history, onSaved }: { technician: Technici
       </div>}
     </>}
     <h4 style={{ marginTop: 20 }}>История инкассации</h4>
-    <p className="muted">Плюс — излишек, минус — недостача. Разница не переносится автоматически как долг техника.</p>
+    <p className="muted">Плюс — излишек, минус — недостача. Разница не переносится автоматически как долг исполнителя.</p>
     {history.map(row => <HistoryCard key={row.id} row={row} onSaved={onSaved} />)}
     {!history.length && <p className="muted">Инкассаций пока нет.</p>}
     {error && <p role="alert" className="error">{error}</p>}
@@ -169,14 +169,14 @@ export default function CashCollectionsScreen() {
   }, []);
   return <>
     <h2>Инкассация</h2>
-    <p className="muted">Учёт с {data ? formatDate(data.start) : '01.12.2026'}, начальный остаток — 0 ₽. Только наличные по обслуживаниям, за вычетом зарплаты и расходов техника из собранных денег. Расчёт по данным программы; перед фиксацией дождитесь отправки записей с телефона.</p>
+    <p className="muted">Учёт с {data ? formatDate(data.start) : '01.12.2026'}, начальный остаток — 0 ₽. Только наличные по обслуживаниям, за вычетом зарплаты и расходов исполнителя из собранных денег. Расчёт по данным программы; перед фиксацией дождитесь отправки записей с телефона.</p>
     {error && <p role="alert" className="error">{error} <button onClick={() => void load()}>Обновить</button></p>}
     {!data && !error && <p>Загрузка…</p>}
     {data && <>
-      <label>Техник<select value={filter} onChange={event => setFilter(event.target.value)}><option value="">Все техники</option>{data.technicians.map(row => <option key={row.id} value={row.id}>{row.full_name}</option>)}</select></label>
-      <h3>Техники</h3>
+      <label>Исполнитель<select value={filter} onChange={event => setFilter(event.target.value)}><option value="">Все</option>{data.technicians.map(row => <option key={row.id} value={row.id}>{row.full_name}</option>)}</select></label>
+      <h3>Исполнители</h3>
       {data.technicians.filter(row => !filter || String(row.id) === filter).map(row => <TechnicianCard key={row.id} technician={row} history={data.history.filter(item => item.technician_id === row.id)} onSaved={load} />)}
-      {!data.technicians.length && <p>Нет сотрудников с признаком полевого техника.</p>}
+      {!data.technicians.length && <p>Нет исполнителей для инкассации.</p>}
     </>}
   </>;
 }

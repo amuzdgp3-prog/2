@@ -368,7 +368,7 @@ export default function ReportsScreen() {
 
       {technicians.length > 0 && (
         <div className="table-wrap scroll-x" style={{ marginBottom: 20 }}>
-          <h3 style={{ margin: '0 0 8px' }}>По техникам за период</h3>
+          <h3 style={{ margin: '0 0 8px' }}>По исполнителям за период</h3>
           <div className="muted" style={{ marginBottom: 8, fontSize: 12.5 }}>
             Факты за период, а не оценка эффективности: выручка здесь — та, что собрана в выезды
             этого техника, и зависит от маршрута не меньше, чем от работы. Служебные учётные записи
@@ -377,7 +377,7 @@ export default function ReportsScreen() {
           <table>
             <thead>
               <tr>
-                <th>Техник</th>
+                <th>Исполнитель</th>
                 <th className="num">Выездов</th>
                 <th className="num">Аппаратов</th>
                 <th className="num">Игрушек</th>
@@ -409,7 +409,7 @@ export default function ReportsScreen() {
 
       {effectiveness && effectiveness.rows.length > 0 && (
         <div className="table-wrap scroll-x" style={{ marginBottom: 20 }}>
-          <h3 style={{ margin: '0 0 8px' }}>Эффективность техников</h3>
+          <h3 style={{ margin: '0 0 8px' }}>Эффективность исполнителей</h3>
           <div style={{ marginBottom: 10, fontSize: 13, lineHeight: 1.5 }}>
             <p style={{ margin: '0 0 6px' }}>
               <strong>Как это считается.</strong> Техник приехал, разложил игрушки, протёр стекло —
@@ -431,7 +431,7 @@ export default function ReportsScreen() {
           <table>
             <thead>
               <tr>
-                <th>Техник</th>
+                <th>Исполнитель</th>
                 <th className="num">Выездов</th>
                 <th className="num">Сравнимых</th>
                 <th className="num" style={{ paddingLeft: 24 }}>Оценка</th>

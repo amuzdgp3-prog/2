@@ -217,7 +217,7 @@ export default function ServiceLogScreen() {
     exportParams.set('limit', '500');
     exportParams.set('offset', '0');
     const response = await api.get<{ rows: ServiceLogRow[] }>(`/api/services?${exportParams.toString()}`);
-    const header = ['Дата', 'Аппарат', 'Адрес', 'Техник', 'Новых игр', 'Выручка', 'Себестоимость', 'ROI'];
+    const header = ['Дата', 'Аппарат', 'Адрес', 'Исполнитель', 'Новых игр', 'Выручка', 'Себестоимость', 'ROI'];
     const lines = response.rows.map((row) =>
       [
         formatDateTime(row.occurred_at),
@@ -263,9 +263,10 @@ export default function ServiceLogScreen() {
           <input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
         </div>
         <div className="fld">
-          <label>Техник</label>
+          <label>Исполнитель</label>
           <select value={technicianId} onChange={(event) => setTechnicianId(event.target.value)}>
             <option value="">Все</option>
+            <option value="admin">Админ</option>
             {technicians.map((tech) => (
               <option key={tech.id} value={tech.id}>{tech.full_name}</option>
             ))}
@@ -296,7 +297,7 @@ export default function ServiceLogScreen() {
               <th style={{ textAlign: 'right' }}>Себестоимость</th>
               <th>Затраты</th>
               <th>Клешня</th>
-              <th>Техник</th>
+              <th>Исполнитель</th>
               <th>Фото</th>
               <th>Комментарий</th>
               <th />
