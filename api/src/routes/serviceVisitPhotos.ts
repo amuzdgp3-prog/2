@@ -3,6 +3,7 @@ import { unlink } from 'node:fs/promises';
 import type { FastifyInstance } from 'fastify';
 import { config } from '../config.js';
 import { pool, withTransaction } from '../db/pool.js';
+import { servicePerformerFilterSql, servicePerformerNameSql } from '../domain/servicePerformer.js';
 import { badRequest, forbidden, notFound } from '../lib/errors.js';
 import { lockPhoto, normalizePhoto, openRasterPhoto, photoPath, photoThumbnail, storeImmutablePhoto } from '../lib/photos.js';
 import { assertAdmin, assertCanMutate, assertMachineInScope } from '../lib/scope.js';
@@ -90,9 +91,7 @@ export async function registerServiceVisitPhotoRoutes(app: FastifyInstance): Pro
       if (from) where.push(`s.service_date >= ${push(from)}::date`);
       if (to) where.push(`s.service_date <= ${push(to)}::date`);
       if (technicianId) {
-        const id = Number(technicianId);
-        if (!Number.isInteger(id) || id <= 0) throw badRequest('INVALID_TECHNICIAN', 'неверный техник');
-        where.push(`s.technician_id = ${push(id)}`);
+        where.push(servicePerformerFilterSql(technicianId, push));
       }
       if (search?.trim()) {
         where.push(`(s.machine_number ILIKE ${push(`%${search.trim()}%`)} OR p.address ILIKE $${params.length} OR l.name ILIKE $${params.length})`);
@@ -114,7 +113,7 @@ export async function registerServiceVisitPhotoRoutes(app: FastifyInstance): Pro
       const [rows, total] = await Promise.all([
         pool.query(
           `SELECT s.local_id, s.service_date, s.occurred_at, s.machine_number,
-                  COALESCE(NULLIF(p.address, ''), l.name) AS address, st.full_name AS technician_name,
+                  COALESCE(NULLIF(p.address, ''), l.name) AS address, ${servicePerformerNameSql} AS technician_name,
                   first_photo.object_key AS photo_1, second_photo.object_key AS photo_2
            ${base} ORDER BY s.occurred_at DESC, s.id DESC LIMIT ${limit} OFFSET ${offset}`,
           params,

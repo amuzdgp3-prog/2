@@ -139,4 +139,29 @@ describe('service log filters and pagination', () => {
     assert.ok(rows.length > 0);
     assert.ok(rows.every((row) => row.technician_name === 'tech'));
   });
+
+  it('labels admin visits, filters with pagination, and keeps explicitly assigned visits with the technician', async () => {
+    const assigned = { gameCounter: 600, prizeCounter: 0, occurredAt: '2026-05-11T10:00:00Z', technicianId: context.technicianId };
+    assert.equal((await postService(context, context.adminToken, 'LOG-1', assigned)).status, 200);
+    const get = async (query: string, token = context.adminToken) => {
+      const result = await context.app.inject({ url: `/api/services?${query}`, headers: authHeader(token) });
+      assert.equal(result.statusCode, 200, result.body);
+      return result.json();
+    };
+    const admins = await get('technicianId=admin&search=LOG-1&limit=1&offset=1');
+    assert.equal(admins.total, 3);
+    assert.equal(admins.rows.length, 1);
+    assert.equal(admins.rows[0].technician_name, 'Админ');
+    assert.equal(admins.rows[0].technician_id, null);
+    const tech = await get(`technicianId=${context.technicianId}&search=LOG-1`);
+    assert.equal(tech.total, 2);
+    assert.ok(tech.rows.every((row: { technician_name: string }) => row.technician_name === 'tech'));
+    // Same machine scope applies to the new category: LOG-2 is outside this technician's scope.
+    assert.equal((await get('technicianId=admin&search=LOG-2', context.technicianToken)).total, 0);
+    // Unknown legacy author is not silently treated as ADMIN.
+    await pool.query("UPDATE services SET created_by=NULL WHERE machine_number='LOG-2'");
+    assert.equal((await get('technicianId=admin&search=LOG-2')).total, 0);
+    assert.equal((await get('search=LOG-2')).rows[0].technician_name, null);
+    assert.equal((await get('technicianId=admin&search=LOG-1', context.bossToken)).total, 3);
+  });
 });

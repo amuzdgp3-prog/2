@@ -3,16 +3,16 @@
     "id":"cash-collections", "title":"Инкассация, мешки наличных и сверка по техникам", "keywords":"инкассация мешок наличные пересчет пересчёт сверка недостача излишек cash collection",
     "entry":["web/src/screens/CashCollections.tsx","api/src/routes/cashCollections.ts","api/src/commands/cashCollections.ts"],
     "related":["scripts/reset-cash-collections.sql","api/src/migrations/025_cash_collections.sql","api/src/commands/dayClose.ts","api/src/commands/expenses.ts","api/src/db/pool.ts"],
-    "tests":["api/tests/cash_collections.test.ts","scripts/allocate-terminal-test-games.test.mjs"], "decisions":["093","094","108","127","128"],
+    "tests":["api/tests/cash_collections.test.ts","scripts/allocate-terminal-test-games.test.mjs"], "decisions":["093","094","108","127","128","133"],
     "note":"С 01.12.2026, нулевой входящий остаток (DECISION-128); ноябрьские инкассации удаляются после проверенного бэкапа, первичные данные сохраняются; TECHNICIAN-расходы из своей налички. Плитка показывает живой текущий период с последней инкассации, историю и возможность пересчёта сразу при получении. Старый снимок и поздние корректировки сохраняются. Методика исследования расчётных минусов: docs/operations/cash-deficit-research.md; отличать механизм, наблюдение и физический эффект, первичные передачи от авторских отметок аналитики. Аудит вариантов безнала 29.11.2026 — CURRENT; перед сравнением мешков учитывать отдельно подтверждённые дополнительные передачи и проверять, не учтены ли они уже расходом/переводом. Тесту нужна доказанно отдельная БД (cash_collections_test_* или apixspb_test); helpers пересоздаёт схему."
   },
   {
     "id":"services", "title":"Обслуживание, фото, счётчики и пересчёт", "keywords":"обслуживание фото счетчик счётчик выручка counter service photo каскад",
     "entry":["web/src/screens/ServiceForm.tsx","api/src/routes/services.ts","api/src/commands/services.ts"],
-    "related":["api/src/domain/counterChain.ts","api/src/domain/counterMonotonicity.ts","api/src/domain/referenceCalc.ts","api/src/routes/serviceVisitPhotos.ts","api/src/migrations/027_service_visit_photos.sql","web/src/calc.ts","web/src/photoBytes.ts","web/src/db.ts","web/src/sync.ts","web/src/screens/admin/PhotosTab.tsx","web/src/components/PreviousService.tsx"],
+    "related":["api/src/domain/servicePerformer.ts","api/src/domain/counterChain.ts","api/src/domain/counterMonotonicity.ts","api/src/domain/referenceCalc.ts","api/src/routes/serviceVisitPhotos.ts","api/src/migrations/027_service_visit_photos.sql","web/src/calc.ts","web/src/photoBytes.ts","web/src/db.ts","web/src/sync.ts","web/src/screens/admin/PhotosTab.tsx","web/src/components/PreviousService.tsx"],
     "tests":["api/tests/counter_cascade.test.ts","api/tests/counter_divisor.test.ts","api/tests/counter_monotonicity.test.ts","api/tests/service_log.test.ts","api/tests/service_visit_photos.test.ts"],
-    "decisions":["001","004","007","013","027","059","101","102","111","116","117","127"],
-    "note":"Деньги/игры округляются в SQL; перед правкой посмотреть потребителей расчёта и порядок блокировок."
+    "decisions":["001","004","007","013","027","059","101","102","111","116","117","127","133"],
+    "note":"ADMIN без назначенного техника — исполнитель Админ: фильтры, отчёты и инкассация по реальному created_by; назначенный техник имеет приоритет (133). Деньги/игры округляются в SQL; перед правкой посмотреть потребителей расчёта и порядок блокировок."
   },
   {
     "id":"claw", "title":"Клешня, отдача, Weak, Strong, Medium и советы", "keywords":"клешня отдача совет настройки слабая claw payout weak strong medium",
@@ -25,7 +25,7 @@
     "id":"reports", "title":"Отчёт владельца, Excel, xlsx, ROI и расходы за месяц", "keywords":"отчет отчёт владелец excel xlsx roi месячный месячная выгрузка прибыль отчетность",
     "entry":["api/src/routes/reports.ts","api/src/domain/ownerMonthReport.ts","api/src/domain/monthlyExcelReport.ts","web/src/screens/OwnerReport.tsx"],
     "related":["api/src/domain/ownerMonthRoi.ts","api/src/domain/ownerMonthPayout.ts","api/src/domain/monthlyExpenseItems.ts","web/src/screens/OwnerReportSections.tsx","web/src/ownerMonthReport.ts","web/src/screens/Reports.tsx","api/src/domain/reports.ts","web/src/screens/admin/FinancialAnomaliesTab.tsx"],
-    "tests":["api/tests/monthly_report.test.ts","api/tests/monthly_expense_items.test.ts","api/tests/owner_month_report.test.ts","api/tests/owner_month_roi.test.ts"], "decisions":["012","037","080","091","112"],
+    "tests":["api/tests/monthly_report.test.ts","api/tests/monthly_expense_items.test.ts","api/tests/owner_month_report.test.ts","api/tests/owner_month_roi.test.ts"], "decisions":["012","037","080","091","112","133"],
     "note":"В ответах владельцу указывать номер аппарата вместе с адресом установки; исторические платежи — с адресом соответствующего размещения. Страница отчёта владельца и общие Отчёты — разные точки входа. Формат xlsx менялся в Git после последнего DECISION: смотреть конкретный генератор и его тесты."
   },
   {
@@ -131,7 +131,8 @@
       "106",
       "107",
       "112",
-      "129"
+      "129",
+      "133"
     ],
     "note": "Журнал на телефоне остаётся таблицей. Раскрытие по строке: текущее + два предыдущих визита той же установки; service_history.test без БД. Проверки исходников не заменяют визуальную проверку интерфейса."
   },

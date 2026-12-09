@@ -73,4 +73,22 @@ describe('отчёт по техникам', () => {
     const rows = await report('?technicianId=999999');
     assert.equal(rows.length, 0, 'несуществующий техник даёт пустой отчёт');
   });
+
+  it('includes real admin visits and filters them without attributing visits entered for a technician to admin', async () => {
+    const own = await postService(context, context.adminToken, 'TR-A', {
+      gameCounter: 400, prizeCounter: 0, occurredAt: '2026-02-11T10:00:00Z',
+    });
+    assert.equal(own.status, 200, JSON.stringify(own.body));
+    const rows = await report('?technicianId=admin');
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].full_name, 'Админ');
+    assert.equal(rows[0].services, 1);
+    assert.equal(Number(rows[0].cash) + Number(rows[0].cashless), 1000);
+    assert.equal((await report(`?technicianId=${rows[0].id}`))[0].services, 1);
+    assert.equal((await report(`?technicianId=${context.technicianId}`))[0].services, 2);
+    const financial = await context.app.inject({ url: '/api/reports/financial?technicianId=admin', headers: authHeader(context.adminToken) });
+    assert.equal(financial.statusCode, 200, financial.body);
+    assert.equal(financial.json().totals.services, 1);
+    assert.equal(Number(financial.json().totals.revenue), 1000);
+  });
 });

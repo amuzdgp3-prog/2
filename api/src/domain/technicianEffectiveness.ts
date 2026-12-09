@@ -2,6 +2,7 @@ import type { Client } from '../db/pool.js';
 import type { Actor } from '../lib/audit.js';
 import { machineScopePredicate } from '../lib/scope.js';
 import type { ReportFilters } from './reports.js';
+import { performerStaffNameSql, servicePerformerIdSql } from './servicePerformer.js';
 
 /**
  * Эффективность техника (DECISION-046 закрыт владельцем 14.09.2026).
@@ -47,8 +48,9 @@ export interface VisitPair {
   /** null — подготовка без указанного техника: в норму аппарата входит, в оценку нет. */
   technicianId: number | null;
   technicianName: string;
+  isAdmin?: boolean;
   /**
-   * Полевой ли техник делал подготовку. Служебная учётная запись («Админ», под которой залита
+   * Полевой техник или настоящий ADMIN делал подготовку. Служебная учётная запись (под которой залита
    * вся историческая база) оценку не получает, но её пары остаются наблюдениями о том, сколько
    * аппарат зарабатывает обычно, — иначе у аппарата с многомесячной историей не оказывается
    * нормы вовсе.
@@ -333,7 +335,7 @@ export async function loadVisitPairs(
   const result = await client.query(
     `WITH chain AS (
        SELECT s.id, s.placement_id, s.machine_number, s.occurred_at, s.service_date,
-              s.technician_id, s.toy_cost,
+              ${servicePerformerIdSql} AS technician_id, s.toy_cost,
               LEAD(s.id)          OVER w AS closing_id,
               LEAD(s.revenue)     OVER w AS closing_revenue,
               LEAD(s.occurred_at) OVER w AS closing_at
@@ -341,7 +343,9 @@ export async function loadVisitPairs(
        WHERE ${scope.sql}
        WINDOW w AS (PARTITION BY s.placement_id ORDER BY s.occurred_at, s.id)
      )
-     SELECT c.technician_id, st.full_name, st.is_field_technician, c.machine_number,
+     SELECT c.technician_id, ${performerStaffNameSql} AS full_name,
+            (st.is_field_technician OR st.role = 'ADMIN') AS is_field_technician,
+            (st.role = 'ADMIN') AS is_admin, c.machine_number,
             c.id AS setup_id, c.service_date AS setup_date,
             c.closing_id, c.closing_revenue, c.toy_cost,
             EXTRACT(EPOCH FROM (c.closing_at - c.occurred_at)) / 86400 AS period_days
@@ -360,6 +364,7 @@ export async function loadVisitPairs(
     return {
       technicianId: row.technician_id === null ? null : Number(row.technician_id),
       technicianName: (row.full_name as string | null) ?? '—',
+      isAdmin: row.is_admin === true,
       isFieldTechnician: row.is_field_technician === true,
       machineNumber: row.machine_number as string,
       setupServiceId: Number(row.setup_id),
@@ -375,7 +380,7 @@ export async function loadVisitPairs(
 }
 
 /**
- * Отбор пар в оценку: только полевые техники (DECISION-049), по дате ПОДГОТОВКИ (пункт 8 разбора)
+ * Отбор пар в оценку: полевые техники и ADMIN (DECISION-133), по дате ПОДГОТОВКИ (пункт 8 разбора)
  * и по запрошенному технику. Всё, что сюда не прошло, уже сыграло свою роль раньше — в норме
  * аппарата.
  */
@@ -384,7 +389,8 @@ export function filterPairsForPeriod(pairs: VisitPair[], filters: ReportFilters)
     if (pair.technicianId === null || !pair.isFieldTechnician) return false;
     if (filters.from && pair.setupDate < filters.from) return false;
     if (filters.to && pair.setupDate > filters.to) return false;
-    if (filters.technicianId && pair.technicianId !== filters.technicianId) return false;
+    if (filters.technicianId === 'admin' ? !pair.isAdmin
+      : filters.technicianId && pair.technicianId !== filters.technicianId) return false;
     return true;
   });
 }

@@ -29,7 +29,7 @@ function parseFilters(query: Record<string, string | undefined>): ReportFilters 
     classifierId: query.classifierId ? Number(query.classifierId) : undefined,
     machineNumber: query.machineNumber,
     machineType: query.machineType,
-    technicianId: query.technicianId ? Number(query.technicianId) : undefined,
+    technicianId: query.technicianId === 'admin' ? 'admin' : query.technicianId ? Number(query.technicianId) : undefined,
     routeId: query.routeId ? Number(query.routeId) : undefined,
     limit: query.limit ? Number(query.limit) : undefined,
     offset: query.offset ? Number(query.offset) : undefined,

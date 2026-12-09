@@ -98,13 +98,13 @@ describe('ежедневная сводка: выборка', () => {
     await pool.end();
   });
 
-  it('считает аппараты, время по Москве и нал/безнал техника; служебная учётка не попадает', async () => {
+  it('считает аппараты, время по Москве и нал/безнал техника и реального админа', async () => {
     // 07:15 и 10:40 UTC = 10:15 и 13:40 по Москве.
     const a = await postService(context, context.technicianToken, 'DS-1', {
       gameCounter: 100, prizeCounter: 0, occurredAt: '2026-01-15T07:15:00Z',
     });
     assert.equal(a.status, 200, JSON.stringify(a.body));
-    // Админ в той же дате: в проде под ним залита история, сводка его не считает.
+    // Реальный ADMIN теперь учитывается независимо от флага полевого техника (DECISION-133).
     await pool.query(`UPDATE staff SET is_field_technician = FALSE WHERE login = 'admin'`);
     const b = await postService(context, context.adminToken, 'DS-2', {
       gameCounter: 300, prizeCounter: 0, occurredAt: '2026-01-15T10:40:00Z',
@@ -114,13 +114,24 @@ describe('ежедневная сводка: выборка', () => {
     const client = await pool.connect();
     try {
       const summary = await loadDailySummary(client, '2026-01-15');
-      assert.equal(summary.technicians.length, 1, 'служебная учётка в сводку не входит');
-      const [tech] = summary.technicians;
+      assert.equal(summary.technicians.length, 2);
+      const tech = summary.technicians.find(row => row.name === 'tech')!;
       assert.equal(tech.name, 'tech');
       assert.equal(tech.machines, 1);
       assert.equal(tech.start, '10:15');
       assert.equal(tech.finish, '10:15');
       assert.equal(tech.cash + tech.cashless, 1000, '100 игр × 10 ₽');
+      const admin = summary.technicians.find(row => row.name === 'Админ')!;
+      assert.equal(admin.machines, 1);
+      assert.equal(admin.start, '13:40');
+      assert.equal(admin.cash + admin.cashless, 3000);
+
+      await pool.query('UPDATE services SET technician_id=$1 WHERE machine_number=$2', [context.technicianId, 'DS-2']);
+      const assigned = await loadDailySummary(client, '2026-01-15');
+      assert.equal(assigned.technicians.length, 1, 'визит, внесённый админом за техника, не дублируется');
+      assert.equal(assigned.technicians[0].cash + assigned.technicians[0].cashless, 4000);
+      await pool.query('UPDATE staff SET is_field_technician=false WHERE id=$1', [context.technicianId]);
+      assert.deepEqual((await loadDailySummary(client, '2026-01-15')).technicians, [], 'служебный TECHNICIAN всё ещё исключён');
 
       const empty = await loadDailySummary(client, '2026-01-16');
       assert.deepEqual(empty.technicians, []);

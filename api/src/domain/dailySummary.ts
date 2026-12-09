@@ -1,10 +1,11 @@
 import type { Client } from '../db/pool.js';
+import { performerStaffNameSql, servicePerformerIdSql } from './servicePerformer.js';
 
 /**
  * Ежедневная сводка по техникам для владельца в Telegram (DECISION-093).
  *
  * Те же правила отбора, что у отчёта по техникам на сайте (domain/reports.ts → technicianReport):
- * только полевые техники — служебная учётка, под которой залита история, в сводку не попадает;
+ * полевые техники и личные визиты ADMIN; служебный TECHNICIAN исключён (DECISION-133);
  * только обычные обслуживания (FINAL при закрытии точки — бухгалтерская запись, не выезд);
  * нал — cash_amount, безнал — cashless_amount. Так цифры в Telegram совпадают с сайтом.
  *
@@ -36,18 +37,18 @@ export async function loadDailySummary(client: Client, date: string): Promise<Da
     cash: string;
     cashless: string;
   }>(
-    `SELECT st.full_name AS name,
+    `SELECT ${performerStaffNameSql} AS name,
             COUNT(*)::int AS machines,
             to_char(MIN(s.occurred_at AT TIME ZONE 'Europe/Moscow'), 'HH24:MI') AS start,
             to_char(MAX(s.occurred_at AT TIME ZONE 'Europe/Moscow'), 'HH24:MI') AS finish,
             SUM(s.cash_amount) AS cash,
             SUM(s.cashless_amount) AS cashless
      FROM services s
-     JOIN staff st ON st.id = s.technician_id
+     JOIN staff st ON st.id = ${servicePerformerIdSql}
      WHERE s.service_date = $1::date
        AND s.kind = 'REGULAR'
-       AND st.is_field_technician
-     GROUP BY st.id, st.full_name`,
+       AND (st.is_field_technician OR st.role = 'ADMIN')
+     GROUP BY st.id`,
     [date],
   );
   return {

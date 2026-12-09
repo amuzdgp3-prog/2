@@ -21,11 +21,12 @@ describe('cash bag reconciliation', () => {
     assert.equal(response.statusCode, 200, response.body);
     return response.json();
   };
-  const service = async (date: string, revenue: string, cashless = '0', staffId?: number) => pool.query(
+  const service = async (date: string, revenue: string, cashless = '0', staffId?: number,
+    machine?: { placementId: number; machineNumber: string }) => pool.query(
     `INSERT INTO services (local_id,placement_id,machine_number,service_date,occurred_at,technician_id,
       game_counter,prize_counter,new_games,new_prizes,price_per_game_snapshot,revenue,cashless_amount,photo_object_key)
-     VALUES ($1,$2,'COLLECT',$3,$3::date+interval '10 hours',$4,1000,0,1000,0,100,$5,$6,'test.jpg')`,
-    [randomUUID(), placementId, date, staffId ?? ctx.technicianId, revenue, cashless],
+     VALUES ($1,$2,$7,$3,$3::date+interval '10 hours',$4,1000,0,1000,0,100,$5,$6,'test.jpg')`,
+    [randomUUID(), machine?.placementId ?? placementId, date, staffId ?? ctx.technicianId, revenue, cashless, machine?.machineNumber ?? 'COLLECT'],
   );
   const expense = async (date: string, category: string, amount: string, source = 'TECHNICIAN', staffId?: number) => pool.query(
     `INSERT INTO business_expenses (expense_date,category,amount,source,staff_id,created_by,comment)
@@ -223,6 +224,49 @@ describe('cash bag reconciliation', () => {
       ] as const) assert.equal((await call(method, url, body, token)).statusCode, 403);
     }
     assert.equal((await ctx.app.inject({ method: 'GET', url: '/api/cash-collections' })).statusCode, 401);
+  });
+
+  it('reconciles admin cash separately, without mixing assigned technician visits or another admin', async () => {
+    const adminId = Number((await pool.query("SELECT id FROM staff WHERE login='admin'")).rows[0].id);
+    const secondAdmin = await createStaff('second-admin', 'ADMIN');
+    const otherMachine = { ...(await installTestMachine(ctx, { machineNumber: 'ADMIN-OTHER', pricePerGame: 100 })), machineNumber: 'ADMIN-OTHER' };
+    const assignedMachine = { ...(await installTestMachine(ctx, { machineNumber: 'ADMIN-ASSIGNED', pricePerGame: 100 })), machineNumber: 'ADMIN-ASSIGNED' };
+    let overview = (await call('GET', '/api/cash-collections')).json();
+    assert.ok(!overview.technicians.some((row: { id: number }) => row.id === adminId));
+    assert.equal((await call('GET', `/api/cash-collections/preview?technicianId=${adminId}&to=2026-12-02`)).statusCode, 404);
+
+    await service('2026-12-01', '1000', '200', adminId);
+    await service('2026-12-01', '50', '0', secondAdmin, otherMachine);
+    await pool.query('UPDATE services SET created_by=technician_id,technician_id=NULL');
+    await service('2026-12-01', '400', '100', ctx.technicianId, assignedMachine);
+    await pool.query('UPDATE services SET created_by=$1 WHERE technician_id=$2', [adminId, ctx.technicianId]);
+    await expense('2026-12-01', 'OTHER', '999', 'ADMIN', adminId);
+    overview = (await call('GET', '/api/cash-collections')).json();
+    const admin = overview.technicians.find((row: { id: number }) => row.id === adminId);
+    assert.equal(admin.full_name, 'Админ');
+    assert.equal(admin.current.expected, '800.00');
+    assert.equal((await preview('2026-12-01', secondAdmin)).expected, '50.00');
+    assert.equal((await preview('2026-12-01')).expected, '300.00');
+    const saved = await save('2026-12-01', adminId);
+    assert.equal(saved.expected, '800.00');
+    assert.equal((await call('POST', `/api/cash-collections/${saved.id}/count`, { actual: '790', comment: 'Сверка' })).statusCode, 200);
+
+    await pool.query('UPDATE services SET cashless_amount=250 WHERE technician_id IS NULL AND created_by=$1', [adminId]);
+    await service('2026-12-02', '200', '0', adminId);
+    await pool.query('UPDATE services SET created_by=technician_id,technician_id=NULL WHERE technician_id=$1', [adminId]);
+    const next = await preview('2026-12-02', adminId);
+    assert.equal(next.cash, '200.00');
+    assert.equal(next.adjustment, '-50.00');
+    assert.equal(next.expected, '150.00');
+    assert.equal(next.corrections[0].delta, '-50.00');
+    overview = (await call('GET', '/api/cash-collections')).json();
+    assert.equal(overview.history[0].full_name, 'Админ');
+    assert.equal(overview.history[0].source_delta, '-50.00');
+    assert.equal(overview.history[0].difference, '-10.00');
+    await save('2026-12-02', adminId);
+    assert.equal((await preview('2026-12-03', adminId)).expected, '0.00');
+    await pool.query('UPDATE staff SET is_active=false WHERE id=$1', [secondAdmin]);
+    assert.ok((await call('GET', '/api/cash-collections')).json().technicians.some((row: { id: number }) => row.id === secondAdmin));
   });
 
   it('retains inactive technicians and their history without mixing equal names', async () => {

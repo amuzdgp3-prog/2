@@ -167,4 +167,23 @@ describe('/api/reports/technician-effectiveness', () => {
     );
     assert.equal(pairs.rows[0].count, 3, 'выезды на аппарате есть, но они в разных установках');
   });
+
+  it('includes an actual admin preparation and preserves attribution when a technician collects the proceeds', async () => {
+    await installTestMachine(context, { machineNumber: 'EFF-ADMIN', pricePerGame: 10 });
+    const setup = await postService(context, context.adminToken, 'EFF-ADMIN', {
+      gameCounter: 100, prizeCounter: 0, occurredAt: '2026-02-01T08:00:00Z', toys: [{ toyId, quantity: 10 }],
+    });
+    assert.equal(setup.status, 200, JSON.stringify(setup.body));
+    await service('EFF-ADMIN', firstId, '2026-02-11T08:00:00Z', 1100);
+    const report = await fetchReport('?technicianId=admin') as unknown as {
+      rows: Array<{ technicianId: number; technicianName: string; pairs: number; totalRevenue: number; enoughData: boolean }>;
+    };
+    assert.equal(report.rows.length, 1);
+    assert.equal(report.rows[0].technicianName, 'Админ');
+    assert.equal(report.rows[0].pairs, 1);
+    assert.equal(report.rows[0].totalRevenue, 10000);
+    assert.equal(report.rows[0].enoughData, false);
+    const numeric = await fetchReport(`?technicianId=${report.rows[0].technicianId}`) as unknown as { rows: unknown[] };
+    assert.deepEqual(numeric.rows, report.rows);
+  });
 });

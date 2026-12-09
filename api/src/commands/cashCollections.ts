@@ -3,6 +3,7 @@ import type { Client } from '../db/pool.js';
 import { auditInsert, auditUpdate, type Actor } from '../lib/audit.js';
 import { badRequest, conflict, notFound } from '../lib/errors.js';
 import { assertAdmin } from '../lib/scope.js';
+import { performerStaffNameSql, servicePerformerIdSql } from '../domain/servicePerformer.js';
 
 export const CASH_START = '2026-12-01';
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow' }).format(new Date());
@@ -33,15 +34,19 @@ const net = (services: Item[], expenses: Item[]) => total(services) - total(expe
 async function calculate(client: Client, technicianId: number, to: string) {
   date(to);
   if (!Number.isSafeInteger(technicianId) || technicianId < 1) throw badRequest('INVALID_TECHNICIAN', 'Выберите техника');
-  const staff = await client.query("SELECT id FROM staff WHERE id=$1 AND role='TECHNICIAN' AND (is_field_technician OR EXISTS (SELECT 1 FROM cash_collections WHERE technician_id=staff.id))", [technicianId]);
+  const staff = await client.query(`SELECT st.id FROM staff st WHERE st.id=$1 AND (
+    (st.role='TECHNICIAN' AND st.is_field_technician)
+    OR EXISTS (SELECT 1 FROM cash_collections WHERE technician_id=st.id)
+    OR (st.role='ADMIN' AND EXISTS (SELECT 1 FROM services s WHERE ${servicePerformerIdSql}=st.id))
+  )`, [technicianId]);
   if (!staff.rowCount) throw notFound('Техник не найден');
   const previous = await client.query<Saved>('SELECT * FROM cash_collections WHERE technician_id=$1 ORDER BY period_to', [technicianId]);
   const last = previous.rows.at(-1);
   const from = last ? new Date(Date.parse(last.period_to) + 86400000).toISOString().slice(0, 10) : CASH_START;
   if (to < from) throw conflict('PERIOD_CLOSED', 'Эта дата уже закрыта инкассацией. Выберите более позднюю дату');
   const services = (await client.query<Item>(
-    `SELECT id, service_date AS date, cash_amount AS amount, machine_number AS label, 'CASH' AS category
-     FROM services WHERE technician_id=$1 AND service_date BETWEEN $2::date AND $3::date ORDER BY service_date,id`,
+    `SELECT s.id, s.service_date AS date, s.cash_amount AS amount, s.machine_number AS label, 'CASH' AS category
+     FROM services s WHERE ${servicePerformerIdSql}=$1 AND s.service_date BETWEEN $2::date AND $3::date ORDER BY s.service_date,s.id`,
     [technicianId, CASH_START, to],
   )).rows;
   const expenses = (await client.query<Item>(
@@ -121,9 +126,11 @@ export async function countCollection(client: Client, actor: Actor, id: number, 
 export async function collectionOverview(client: Client, actor: Actor) {
   assertAdmin(actor);
   const technicians = (await client.query(
-    `SELECT st.id,st.full_name,st.is_active,MAX(c.period_to) AS last_to FROM staff st
+    `SELECT st.id,${performerStaffNameSql} AS full_name,st.is_active,MAX(c.period_to) AS last_to FROM staff st
      LEFT JOIN cash_collections c ON c.technician_id=st.id
-     WHERE (st.role='TECHNICIAN' AND st.is_field_technician) OR c.id IS NOT NULL GROUP BY st.id ORDER BY st.full_name`,
+     WHERE (st.role='TECHNICIAN' AND st.is_field_technician) OR c.id IS NOT NULL
+       OR (st.role='ADMIN' AND EXISTS (SELECT 1 FROM services s WHERE ${servicePerformerIdSql}=st.id))
+     GROUP BY st.id ORDER BY full_name,st.id`,
   )).rows;
   const totals: Array<{ id: number; from: string; cash: string; expenses: string; adjustment: string; expected: string }> = [];
   for (const technician of technicians as Array<{ id: number; last_to: string | null }>) {
@@ -136,8 +143,8 @@ export async function collectionOverview(client: Client, actor: Actor) {
   }
   const live = new Map(totals.map(row => [row.id, row]));
   const history = (await client.query(
-    `SELECT c.*,st.full_name,(c.actual-c.expected)::numeric(14,2) AS difference,
-       ((SELECT COALESCE(SUM(s.cash_amount),0) FROM services s WHERE s.technician_id=c.technician_id AND s.service_date BETWEEN c.period_from AND c.period_to)
+    `SELECT c.*,${performerStaffNameSql} AS full_name,(c.actual-c.expected)::numeric(14,2) AS difference,
+       ((SELECT COALESCE(SUM(s.cash_amount),0) FROM services s WHERE ${servicePerformerIdSql}=c.technician_id AND s.service_date BETWEEN c.period_from AND c.period_to)
        - (SELECT COALESCE(SUM(e.amount),0) FROM business_expenses e WHERE e.staff_id=c.technician_id AND e.source='TECHNICIAN' AND e.expense_date BETWEEN c.period_from AND c.period_to)
        - ((c.snapshot->>'cash')::numeric - (c.snapshot->>'salary')::numeric - (c.snapshot->>'fuel')::numeric - (c.snapshot->>'other')::numeric - (c.snapshot->>'transferred')::numeric))::numeric(14,2) AS source_delta
      FROM cash_collections c JOIN staff st ON st.id=c.technician_id ORDER BY c.created_at DESC,c.id DESC`,

@@ -1,6 +1,7 @@
 import type { Client } from '../db/pool.js';
 import type { Actor } from '../lib/audit.js';
 import { assertAdmin } from '../lib/scope.js';
+import { performerStaffNameSql } from '../domain/servicePerformer.js';
 
 /**
  * Застрявшие черновики техников (DECISION-048, 016_draft_issues.sql).
@@ -120,7 +121,7 @@ export async function reconcileDraftIssues(
 export async function listDraftIssues(client: Client, actor: Actor): Promise<DraftIssueRow[]> {
   assertAdmin(actor);
   const result = await client.query<DraftIssueRow>(
-    `SELECT i.*, st.full_name AS technician_name, p.address AS machine_address
+    `SELECT i.*, ${performerStaffNameSql} AS technician_name, p.address AS machine_address
      FROM technician_draft_issues i
      LEFT JOIN staff st ON st.id = i.technician_id
      LEFT JOIN machine_placements p

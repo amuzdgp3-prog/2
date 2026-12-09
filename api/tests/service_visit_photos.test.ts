@@ -143,8 +143,17 @@ it('lets an admin upload every photo and safely retry services with and without 
     });
     assert.equal(gallery.statusCode, 200, gallery.body);
     assert.equal(gallery.json().total, 1);
+    assert.equal(gallery.json().rows[0].technician_name, technicianId === null ? 'Админ' : 'visit-other');
     assert.equal(gallery.json().rows[0].photo_1, first.json().objectKey);
     assert.equal(gallery.json().rows[0].photo_2, second.json().objectKey);
+
+    const adminGallery = await context.app.inject({
+      url: `/api/service-photos?technicianId=admin&search=${machineNumber}&limit=1`,
+      headers: authHeader(context.adminToken),
+    });
+    assert.equal(adminGallery.statusCode, 200, adminGallery.body);
+    assert.equal(adminGallery.json().total, technicianId === null ? 1 : 0);
+    assert.equal(adminGallery.json().rows.length, technicianId === null ? 1 : 0);
 
     // Reproduce the whole outbox retry after a lost service response, including every upload.
     const firstReplay = await upload(localId, 1, WHITE_PNG, context.adminToken, machineNumber);

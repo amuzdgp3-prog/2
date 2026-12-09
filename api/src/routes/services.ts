@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { config } from '../config.js';
 import { usualPaceLateralSql } from '../domain/usualPace.js';
 import { serviceClawChangeSql } from '../domain/clawStats.js';
+import { servicePerformerFilterSql, servicePerformerNameSql } from '../domain/servicePerformer.js';
 import { pool, withTransaction } from '../db/pool.js';
 import {
   listDraftIssues,
@@ -197,7 +198,7 @@ export async function registerServiceRoutes(app: FastifyInstance): Promise<void>
     if (request.query.from) conditions.push(`s.service_date >= ${push(request.query.from)}::date`);
     if (request.query.to) conditions.push(`s.service_date <= ${push(request.query.to)}::date`);
     if (request.query.technicianId) {
-      conditions.push(`s.technician_id = ${push(Number(request.query.technicianId))}`);
+      conditions.push(servicePerformerFilterSql(request.query.technicianId, push));
     }
     if (request.query.search) {
       const needle = `%${request.query.search}%`;
@@ -257,7 +258,7 @@ export async function registerServiceRoutes(app: FastifyInstance): Promise<void>
                 COALESCE(m.target_payout_percent,
                          (SELECT t.target_payout_percent FROM machine_types t WHERE t.name = m.machine_type))
                   AS target_payout_percent,
-                l.name AS location_name, p.address, m.model AS machine_model, st.full_name AS technician_name,
+                l.name AS location_name, p.address, m.model AS machine_model, ${servicePerformerNameSql} AS technician_name,
                 (SELECT json_agg(json_build_object(
                           'toyId', td.toy_id, 'name', t.name, 'quantity', td.quantity, 'unitCost', td.unit_cost_snapshot
                         ) ORDER BY t.name)

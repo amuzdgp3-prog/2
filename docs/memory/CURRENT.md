@@ -1,5 +1,9 @@
 # Текущее состояние
 
+09.12: DECISION-133 в работе, codex/admin-service-performer-20261209:
+Админ: журнал/фильтры/отчёты/инкассация, без миграций. API68/68,web build OK.
+Далее: память,коммиты/push,выпуск. Чужие README/sync/reports/research исключить.
+
 09.12: тариф, чтение: backups/analyses/december-price10-20261209/.
 
 09.12: DECISION-132,82f7d63,GitHub/прод: связь только08:00–22:30 МСК,без ночи.
@@ -60,8 +64,8 @@ owner-confirmations.json,visual-reviews.json,final-report.json. №150 без н
 Бэкап/аудит/сверка OK; до следующего обслуживания — открытый интервал.
 Приватно: backups/analyses/machine150-november-20261129/.
 
-29.11: варианты безнала/SQL и синхронизация до DECISION-122 проверены;
-передача только аналитически. backups/analyses/cashless-variants-20261129/verified.json.
+29.11: безнал/SQL/синхронизация до122 OK, только аналитика:
+backups/analyses/cashless-variants-20261129/verified.json.
 
 25.11: терминалы №101–105/сводка — DECISION-121/120, ce567b2/b017949,
 GitHub/прод/локально, проверки OK.
@@ -73,9 +77,8 @@ GitHub/прод/локально, проверки OK.
 UNMATCHED нет, штатный iVend успешен. Скрипты и проверки — в решениях;
 схема/API не менялись, локальная БД обновится почасовым снимком.
 
-24.11: фото ADMIN/TECHNICIAN — DECISION-117, 5165380 в GitHub/прод/локально.
-Тесты29/29, сборки/smoke OK; откат release-20261124-admin-service-photos-5165380.
-FORBIDDEN: повторить «Редактировать» → «Сохранить».
+24.11: фотоADMIN/TECHNICIAN:117,5165380 GitHub/прод/локально,29/29,smoke OK.
+FORBIDDEN: «Редактировать»→«Сохранить»; откат в117.
 
 24.11: аудит1, master6be7f16, codex/review-stage1-20261124;
 [карта](../audits/2026-11-24/stage1.md). Чужие README/sync/reports/research исключены.
@@ -92,10 +95,9 @@ scripts/review-isolated-api-tests.py:новаяБД/фотоtmpfs/без credent
 
 ## Проект и среды
 
-- API: api/src/server.ts → routes/ → commands/; расчёты domain/,
-  БД db/ и migrations/. PWA: web/src/App.tsx, screens/, офлайн-очередь
-  db.ts и sync.ts. README об отсутствии живого iVend и конкурентных тестов устарел:
-  DECISION-030, api/tests/concurrency.test.ts.
+- API: server.ts → routes/ → commands/; расчёты domain/, БД db/migrations.
+  PWA: App.tsx/screens, очередь db.ts/sync.ts. Про iVend и конкурентные тесты
+  README устарел:030,api/tests/concurrency.test.ts.
 - Windows-копия без .git: сначала LOCAL-README.md; исходники переносить в чистый
   Git checkout. Прод отдельно (077/078); не заменять его compose локальным. Автомиграция прода отключена (DECISION-104): сначала
   привилегированная миграция, затем новый API. Сохранить откат API/web и проверить HTTPS.
@@ -119,4 +121,3 @@ scripts/review-isolated-api-tests.py:новаяБД/фотоtmpfs/без credent
 - Общий редизайн админки ждёт согласования макета (DECISION-095); реализация
   7ffb8b9 отменена. Утверждены только карточка и вкладка аппаратов (099/100).
   Новая вкладка «Фото» отдельно разрешена владельцем (111).
-- MCP/RAG нет; навигация не доказывает полноту связей.
