@@ -3,6 +3,8 @@ import { createServer } from 'node:http';
 import { test } from 'node:test';
 
 test('monitoring collector and dashboard: bound-only, scope, recovery, transfers, failures and pagination', async t => {
+  // Business-hour scenarios must not depend on the wall-clock time of the test run.
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-08T14:00:00Z') });
   const now = Date.now();
   const hour = 3_600_000;
   let mode = 'ok';
@@ -86,7 +88,7 @@ test('monitoring collector and dashboard: bound-only, scope, recovery, transfers
   await t.test('errors and repeated pagination preserve the last successful snapshot',async()=>{
     const previous=(await get()).json().checkedAt;
     for (const failure of ['error','repeated']) {
-      mode=failure;await pool.query(`UPDATE terminal_monitor_sync SET last_attempt_at=now()-interval '6 minutes' WHERE id`);
+      mode=failure;await pool.query(`UPDATE terminal_monitor_sync SET last_attempt_at=$1::timestamptz-interval '6 minutes' WHERE id`,[new Date(now)]);
       assert.deepEqual(await runTerminalMonitoringSync(),{skipped:false,failed:true});
       const body=(await get()).json();assert.equal(body.checkedAt,previous);assert.equal(body.updateFailed,true);assert.equal(body.problems.length,2);
     }

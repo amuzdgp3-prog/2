@@ -1,3 +1,5 @@
+import { afterMonitoringHour, isMonitoringHour, monitoringDuration, moscowDayStart } from './terminalMonitoringHours.js';
+
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
 export interface ConnectionEvent { at: number; kind: 'LOST' | 'RESTORED' }
@@ -23,13 +25,16 @@ export function connectionMetrics(input: {
       open = null;
     }
   }
-  const offlineNow = lastSeen !== null && now - Math.max(lastSeen, bindingStart) > HOUR;
+  const observationStart = Math.max(lastSeen ?? now, bindingStart);
+  const observedGap = lastSeen !== null && monitoringDuration(observationStart, now) > HOUR;
+  const offlineNow = observedGap && isMonitoringHour(now);
   if (open !== null) {
     // A fresh device message is also evidence of restored connectivity when a journal event is late.
     const restored = lastSeen !== null && lastSeen > open;
     intervals.push({ from: open, to: restored ? Math.min(lastSeen, now) : now });
   }
-  if (offlineNow) intervals.push({ from: Math.max(since, (lastSeen as number) + HOUR), to: now });
+  // Keep the already observed daytime gap overnight, without a new night-time alert.
+  if (observedGap) intervals.push({ from: Math.max(since, afterMonitoringHour(observationStart)), to: now });
   // Merge overlapping journal intervals and the currently observed silence; never count twice.
   const merged: Interval[] = [];
   for (const interval of intervals.sort((a, b) => a.from - b.from)) {
@@ -39,8 +44,8 @@ export function connectionMetrics(input: {
     if (previous && from <= previous.to) previous.to = Math.max(previous.to, interval.to);
     else merged.push({ from, to: interval.to });
   }
-  const overlap = (a: Interval, from: number, to: number) => Math.max(0, Math.min(a.to, to) - Math.max(a.from, from));
-  const dayStart = Math.floor((now + 3 * HOUR) / DAY) * DAY - 3 * HOUR;
+  const overlap = (a: Interval, from: number, to: number) => monitoringDuration(Math.max(a.from, from), Math.min(a.to, to));
+  const dayStart = moscowDayStart(now);
   let problemDays7d = 0;
   for (let i = 0; i < 7; i++) {
     const from = dayStart - i * DAY;
