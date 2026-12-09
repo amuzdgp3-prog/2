@@ -1,8 +1,8 @@
 # Текущее состояние
 
-09.12: DECISION-133 в работе, codex/admin-service-performer-20261209:
-Админ: журнал/фильтры/отчёты/инкассация, без миграций. API68/68,web build OK.
-Далее: память,коммиты/push,выпуск. Чужие README/sync/reports/research исключить.
+09.12:133,497355b/01a0bbf GitHub/прод/локально:Админ в журналах/фото/фильтрах/
+отчётах/инкассации. API77/77,память9/9,web/UI/боевойSQL=API/HTTPS OK,БД прежняя.
+Проверка/откат:docs/operations/admin-service-performer.md.
 
 09.12: тариф, чтение: backups/analyses/december-price10-20261209/.
 

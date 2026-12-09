@@ -48,12 +48,20 @@ describe('admin live daily summary', () => {
       try { assert.deepEqual(body, await loadDailySummary(client, date)); }
       finally { client.release(); }
     }
-    // A service by the administrative account must not enter the field technicians' report.
+    // Real ADMIN visits now appear alongside technicians (DECISION-133), even without a field flag.
+    await pool.query("UPDATE staff SET is_field_technician=false WHERE role='ADMIN'");
     await installTestMachine(context, { machineNumber: 'DAY-ADMIN', pricePerGame: 100 });
     assert.equal((await postService(context, context.adminToken, 'DAY-ADMIN', {
       gameCounter: 20, prizeCounter: 0, occurredAt: new Date(Date.now() - 60_000).toISOString(),
     })).status, 200);
-    assert.equal((await get(context.adminToken)).json().technicians[0].machines, 2);
+    await pool.query("UPDATE services SET service_date=$1 WHERE machine_number='DAY-ADMIN'", [date]);
+    const updated = (await get(context.adminToken)).json();
+    assert.equal(updated.technicians.length, 2);
+    assert.equal(updated.technicians.find((row: { name: string }) => row.name === 'tech').machines, 2);
+    const admin = updated.technicians.find((row: { name: string }) => row.name === 'Админ');
+    assert.equal(admin.machines, 1);
+    assert.equal(admin.cash, 2000);
+    assert.equal(admin.cashless, 0);
     const outbox = await pool.query("SELECT count(*)::int AS n FROM telegram_outbox WHERE payload->>'text' LIKE '📋 Итоги дня%'");
     assert.equal(outbox.rows[0].n, 0);
   });
