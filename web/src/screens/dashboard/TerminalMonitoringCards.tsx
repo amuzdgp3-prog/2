@@ -18,7 +18,7 @@ function TerminalRow({ row, sales }: { row: TerminalMonitoringRow; sales: boolea
     <div className="terminal-monitor-address">{row.address}</div>
     <div className="terminal-monitor-tags">
       {row.offlineNow && <span className="terminal-monitor-tag terminal-monitor-offline">Нет связи</span>}
-      {!row.offlineNow && !sales && <span className="terminal-monitor-tag terminal-monitor-unstable">Нестабильно · сейчас на связи</span>}
+      {!row.offlineNow && !sales && <span className="terminal-monitor-tag terminal-monitor-unstable">Нестабильная связь</span>}
       {!sales && row.noSales24h && <span className="terminal-monitor-tag">Сутки без продаж</span>}
       {sales && row.offlineMinutes24h >= 120 && <span className="terminal-monitor-tag terminal-monitor-unstable">Нестабильная связь</span>}
     </div>
@@ -47,7 +47,7 @@ export function TerminalMonitoringCards({ data, error }: { data: TerminalMonitor
   ].filter(Boolean);
   return <details className="card terminal-monitor" aria-label="Мониторинг терминалов">
     <summary className="terminal-monitor-summary" title="Показать или скрыть списки аппаратов">
-      <span className="terminal-monitor-summary-metric" title="Нет связи более часа или длительные отключения за сутки">
+      <span className="terminal-monitor-summary-metric" title="Нет связи более часа или длительные отключения; учитывается только 08:00–22:30 МСК">
         <span>Без связи</span><strong className="mono">{ready ? data!.problems.length : '—'}</strong>
       </span>
       <span className="terminal-monitor-summary-metric" title="Без безналичных платежей 24 часа и более">
@@ -68,12 +68,12 @@ export function TerminalMonitoringCards({ data, error }: { data: TerminalMonitor
           aria-label={sales ? 'Аппараты: сутки без продаж' : 'Проблемы связи'}>
           <div className="terminal-monitor-heading"><h2>{sales ? 'Аппараты: сутки без продаж' : 'Проблемы связи'}</h2></div>
           <p className="muted terminal-monitor-description">{sales ? 'Без безналичных платежей 24 часа и более.'
-            : ready ? `Сейчас нет связи: ${offline} · Длительные отключения: ${unstable}` : 'Нет связи более часа или суммарно от 2 часов за сутки.'}</p>
+            : ready ? `Без связи в рабочие часы: ${offline} · Длительные отключения: ${unstable}` : 'Нет связи более часа или суммарно от 2 часов за сутки. Учёт 08:00–22:30 МСК.'}</p>
           {rows.length ? <ul className="terminal-monitor-list" tabIndex={0} aria-label={sales ? 'Список аппаратов без продаж' : 'Список проблемных терминалов'}>
             {rows.map(row => <TerminalRow key={`${row.machineNumber}-${row.terminalSerial}`} row={row} sales={sales} />)}
           </ul> : <p className="muted terminal-monitor-empty">{!data ? error ? 'Ожидаем данные.' : 'Загрузка…'
             : !ready ? 'Ожидаем первую загрузку iVend.' : 'В проверенных данных таких аппаратов нет.'}</p>}
-          {!sales && <p className="muted terminal-monitor-note">Нестабильно: от 2 часов без связи за последние 24 часа. Проблемный день: от 2 часов по Москве. После восстановления терминал остаётся в списке, пока превышен суточный порог. Время отключений — по журналу iVend.</p>}
+          {!sales && <p className="muted terminal-monitor-note">Учёт связи — только с 08:00 до 22:30 МСК. Нестабильно: от 2 часов без связи за последние 24 часа. Проблемный день: от 2 часов в этом окне. После восстановления терминал остаётся в списке, пока превышен суточный порог. Время отключений — по журналу iVend.</p>}
         </section>;
       })}
       </div>
