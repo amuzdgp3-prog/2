@@ -33,6 +33,32 @@
 При переносе/новом размещении учитывается только история после текущей установки.
 Повторные страницы журнала, неполная пагинация и сбои не публикуют частичный срез.
 
+## Выпуск 09.12.2026: рабочее окно08:00–22:30
+
+API-расчёт `a633840`, UI `82f7d63`, оба продовых образа из `82f7d63`.
+Ветка `codex/terminal-monitoring-hours-20261209`. Только3 runtime-исходника:
+terminalConnectivity.ts, новый terminalMonitoringHours.ts, TerminalMonitoringCards.tsx.
+Схема и сырые данные не менялись, пересозданы только API/web, БД не перезапускалась.
+Конфигурация сохранила контрольные суммы.
+
+Каталог `/opt/sites/2/backups/releases/terminal-monitoring-hours-20261209-82f7d63/`:
+`sources-before.tar`, `sources-new.tar`, `manifest.json`, журналы сборки,
+контрольные суммы конфигурации и состояние БД до выпуска. Прежние образы:
+`release-20261209-monitoring-hours-before-api` и
+`release-20261209-monitoring-hours-before-web`.
+
+Откат рабочего окна (возвращает круглосуточный расчёт с компактным видом131):
+
+```bash
+cd /opt/sites/2
+docker tag release-20261209-monitoring-hours-before-api 2-api:latest
+docker tag release-20261209-monitoring-hours-before-web 2-web:latest
+tar -xf backups/releases/terminal-monitoring-hours-20261209-82f7d63/sources-before.tar
+docker compose -f docker-compose.yml -f docker-compose.override.yml up -d --no-deps --force-recreate api web
+```
+
+Данные БД не откатывать; оставшийся неиспользуемый helper не мешает прежней версии.
+
 ## Выпуск 09.12.2026: компактный вид
 
 Web `6a4d70b`, ветка `codex/terminal-monitoring-compact-20261209`.
