@@ -1,10 +1,12 @@
 # Текущее состояние
 
+12.12:134,iVend без VPN.
+
 09.12:133,497355b/01a0bbf GitHub/прод/локально:Админ в журналах/фото/фильтрах/
 отчётах/инкассации. API77/77,память9/9,web/UI/боевойSQL=API/HTTPS OK,БД прежняя.
-Проверка/откат:docs/operations/admin-service-performer.md.
+Проверки:docs/operations/admin-service-performer.md.
 
-09.12: тариф, чтение: backups/analyses/december-price10-20261209/.
+09.12:тариф,чтение:backups/analyses/december-price10-20261209/.
 
 09.12: DECISION-132,82f7d63,GitHub/прод: связь только08:00–22:30 МСК,без ночи.
 22 теста/память9/9/сборки/HTTPS/боевой расчёт OK;компактная плитка131 сохранена.
