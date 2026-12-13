@@ -1,5 +1,8 @@
 # Текущее состояние
 
+13.12:частота/чтение — docs/operations/revenue-research.md.
+backups/analyses/service-frequency-20261213/.
+
 12.12:134,iVend без VPN.
 
 09.12:133,497355b/01a0bbf GitHub/прод/локально:Админ в журналах/фото/фильтрах/
@@ -35,8 +38,8 @@ backups/analyses/cash-deficit-research-20261201/ и endpoint-revenue-20261201/.
 01.12: безнал 830 интервалов/110 аппаратов, тесты4/4; БД без правок.
 backups/analyses/cashless-period-november-20261201/.
 
-01.12: игрушка 32₽, сценарий ноября без правки БД; Pages.
-Сверка/нулевой сценарий OK. backups/analyses/soft-toy32-november-20261201/.
+01.12: игрушка32₽,ноябрь,Pages;БД без правок,сверка/нуль OK.
+backups/analyses/soft-toy32-november-20261201/.
 
 01.12: локально восстановлен снимок17:00, до DECISION-127; в19:49 адресно
 обновлён безнал №127. iVend прочитан через прод, импорт только локально;
@@ -71,8 +74,6 @@ backups/analyses/cashless-variants-20261129/verified.json.
 
 25.11: терминалы №101–105/сводка — DECISION-121/120, ce567b2/b017949,
 GitHub/прод/локально, проверки OK.
-
-24.11: анализ выручки — docs/operations/revenue-research.md; данные вне Git.
 
 24.11.2026: №150 — дата установки и привязка терминала исправлены на проде
 с аудитом/бэкапами (DECISION-118/119). Backfill сопоставил 31 платёж,
