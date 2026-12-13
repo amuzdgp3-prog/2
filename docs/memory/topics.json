@@ -36,6 +36,13 @@
     "note":"Инструкция: docs/operations/revenue-research.md; инструменты: scripts/research/revenue-extract.sql, revenue-decline.py, maintenance-revenue.py, validate-revenue.py, service-frequency.py. Частота: выручка/день закрытых REGULAR–REGULAR, эффекты установки/календаря, дневной безнал; возраст с эффектами цикла+недели+дня недели не идентифицирован, причинного эффекта нет. Сценарий цены игрушки: toy-price-scenario.mjs, READ ONLY, исторические закладки и штатный ownerMonthReport; прибыль по аппаратам до общих расходов. Только чтение и отдельный frozen JSON. Учётные данные, фото, рабочие выгрузки и результаты с пользовательскими данными в Git не включать. Незакрытый период не ноль; сравнивать покрытие и первые интервалы установок. Память проверяет навигацию, не бизнес-корректность расчётов."
   },
   {
+    "id":"route-research", "title":"Исследование маршрутов и частоты обслуживания", "keywords":"маршрут маршруты адреса адрес север юг техник техники частота route routing maps координаты картографический",
+    "entry":["scripts/research/route-planning.py"],
+    "related":["scripts/research/revenue-extract.sql","scripts/research/service-frequency.py","api/src/domain/servicePerformer.ts"],
+    "tests":["scripts/research/route_planning_test.py","scripts/memory.test.mjs"], "decisions":["133"],
+    "note":"Метод docs/operations/route-research.md: frozen JSON, активные установки, защищённый участок, сектора по исполнителям, публичные адреса в Nominatim/OSRM с кэшем и лимитом частоты. Открытый VRP OR-Tools, 8 часов от первой до последней точки, сценарии 15/20 минут, плановый трафик и перерыв. Проверять дом/корпус/тип геокодера, полный состав, общие остановки, Route API=матрица, календарь и загрузку водителей. Приблизительные координаты явно обозначать; не выдавать эвристику и выбранную частоту за глобальный или причинный экономический оптимум. Приложение/БД не меняются, приватные данные и результаты вне Git."
+  },
+  {
     "id":"counter-photo-checks", "title":"Сверка показаний с фото и почасовая копия прода", "keywords":"ocr ии распознавание сверка фото счётчиков счетчиков почасовой vpn доступ прод",
     "entry":["scripts/counter-photo-ocr.py","api/src/commands/counterPhotoChecks.ts"],
     "related":["api/src/migrations/028_counter_photo_checks.sql","api/src/routes/counterPhotoChecks.ts","web/src/screens/admin/CounterPhotoReview.tsx","scripts/sync-hourly-from-prod.sh","scripts/counter_photo_chatgpt.py"],

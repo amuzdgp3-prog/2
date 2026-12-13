@@ -1,7 +1,7 @@
 # Текущее состояние
 
-13.12:частота/чтение — docs/operations/revenue-research.md.
-backups/analyses/service-frequency-20261213/.
+13.12:частота+маршруты/чтение — docs/operations/route-research.md.
+backups/analyses/*-20261213/.
 
 12.12:134,iVend без VPN.
 
