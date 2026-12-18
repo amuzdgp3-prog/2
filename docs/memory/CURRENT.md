@@ -9,7 +9,7 @@ backups/analyses/*-20261213/.
 отчётах/инкассации. API77/77,память9/9,web/UI/боевойSQL=API/HTTPS OK,БД прежняя.
 Проверки:docs/operations/admin-service-performer.md.
 
-09.12:тариф,чтение:backups/analyses/december-price10-20261209/.
+18.12:тарифы,чтение:docs/operations/cash-deficit-research.md.
 
 09.12: DECISION-132,82f7d63,GitHub/прод: связь только08:00–22:30 МСК,без ночи.
 22 теста/память9/9/сборки/HTTPS/боевой расчёт OK;компактная плитка131 сохранена.
