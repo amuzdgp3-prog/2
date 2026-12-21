@@ -1,0 +1,508 @@
+{
+  "checked_on": "2026-12-21",
+  "root": "https://wiki.vendista.ru/",
+  "scope": "Public internal links reachable from the home page; not an exhaustive wiki export. Text review only; diagrams, videos, external attachments and live API not verified.",
+  "unavailable_urls": [
+    "https://wiki.vendista.ru/home/home"
+  ],
+  "pages": [
+    {
+      "url": "https://wiki.vendista.ru/",
+      "title": "Портал Vendista. Инструкция для клиентов | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-12-15T07:26:40.576Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/Manual_Sim_Vendista",
+      "title": "Руководство по использованию Sim-карт в терминале оплаты Vendista. | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-12-15T08:46:49.241Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/ExhangeSim",
+      "title": "Замена сим карт в терминалах Вендиста | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2025-10-30T05:52:31.294Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/TG_notify",
+      "title": "Уведомления в мессенджеры о событиях в ЛК Vendista | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-05-15T08:58:38.230Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/Processing_change",
+      "title": "Переключение серверов процессинга | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2025-10-30T05:52:55.223Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/ChangeTID",
+      "title": "Массовая смена TID | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2025-10-30T05:52:29.283Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/Pulse_mode",
+      "title": "Настройка основного режима работы терминала Вендиста.«Pulse» | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-10-23T12:05:05.674Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/donations",
+      "title": "Чаевые / пожертвования в терминале Вендиста | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:01.977Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/ThreeButton",
+      "title": "Настройка основного режима работы терминала Вендиста. «Трехкнопочный автомат» | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-10-23T12:06:32.678Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/ConnectWiFi",
+      "title": "Подключение Wi-Fi модуля к Vendista v2, v2.5, v3 | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-02-25T14:53:20.252Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/KaspiQR",
+      "title": "Инструкция по подключению Kaspi QR на терминале Vendista | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:19.623Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/Vendista_M",
+      "title": "Инструкция по установке терминала Вендиста-М | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-10-23T12:04:24.113Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/gashapon_man",
+      "title": "Настройка режима работы терминала Вендиста. «Режим «Pulse/ 3-x кнопочный автомат» для «Gashapon». | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-10-23T11:51:32.629Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/NFClabel",
+      "title": "NFC метки | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-09-15T12:26:28.529Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/blackscr_update",
+      "title": "Обновление прошивки с отключенным (черным) экраном | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:40.550Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/OrangeData",
+      "title": "Добавление кассы Orangedata на p.vendista.ru | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:45.008Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/Initpro",
+      "title": "Добавление кассы Initpro на p.vendista.ru | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:47.069Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/atol",
+      "title": "Добавление кассы АТОЛ на p.vendista.ru | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:49.044Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/digitalkassa",
+      "title": "Добавление кассы DigitalKassa на p.vendista.ru | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-02-12T11:59:01.641Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/rekassa",
+      "title": "Добавление кассы Rekassa на p.vendista.ru | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:51.083Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/yakassa",
+      "title": "Добавление кассы Yakassa на p.vendista.ru | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:55:00.096Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/Podmena_tsen",
+      "title": "Инструкция по подмене цен на автомате через портал p.vendista.ru | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-04-09T08:44:38.354Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/sbpqr_paymaster",
+      "title": "Подключение СБП QR через Paymaster | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-10-09T09:32:06.334Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/statsticker_paymaster",
+      "title": "Подключение стикеров Paymaster | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-11-16T11:20:57.863Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/idramqr",
+      "title": "Инструкция по добавлению платежей по QR IDRAM | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:59.752Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/odengiqr",
+      "title": "Инструкция по добавлению платежей по QR О!Деньги | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:54:01.866Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/mbankqr",
+      "title": "Инструкция по добавлению платежей по QR MBANK | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:54:03.928Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/qrclick_uz",
+      "title": "Добавление платежей по QR Click | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:55:24.161Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/TuganPay",
+      "title": "Подключение платежей по мобильному приложению TuganPay | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:21.691Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/yandexautom",
+      "title": "Инструкция по настройке Яндекс Автомойки. | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-10-23T12:06:12.209Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/mdbprepay",
+      "title": "Режим “MDB - Предоплата” | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2025-10-30T05:54:08.080Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/userpictures",
+      "title": "Загрузка пользовательских картинок экранов для терминалов V2.5, V3 | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-09-24T13:24:00.480Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/secondline",
+      "title": "Процедура обращения на 2-ю линию тех. поддержки Vendista | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2025-10-30T05:54:14.384Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/offline_pay",
+      "title": "Инструкция по подключению офлайн продаж на терминалах | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-05-05T09:20:33.018Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/serverpay",
+      "title": "Режим приема оплаты с сервера (для ритейла, парковок и т.д.) | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-05-15T08:18:10.425Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/inkass_mdb",
+      "title": "Особенности работы с Инкассациями при прослушивании пакетов Монетоприемника и Купюроприемника по MDB | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2025-10-30T05:54:22.805Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/DirectControl_rtfm",
+      "title": "Прямое управление автоматами. Инструкция для клиентов. | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2025-10-30T05:53:09.348Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/en/home/megafoneAPN",
+      "title": "Подключение «Выделенного APN» на сим-карты Мегафона в терминалах Вендиста | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-12-15T08:36:32.877Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/en/home/mobile_faq",
+      "title": "Решение проблем с сотовой связью терминала Vendista. | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-06-16T11:31:30.717Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/LANmodule",
+      "title": "Подключение Ethernet адаптера к Vendista v2.5 | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-05-26T08:52:35.546Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/en/home/FAQ_sim_off",
+      "title": "Вопросы и ответы по отключению сим-карт Vendista. | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:56:02.952Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/TerminalBox",
+      "title": "Инструкция по вскрытию корпуса Vendista | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:52:33.285Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/FirstConnect_full",
+      "title": "Инструкция по монтажу и эксплуатации терминала Vendista (полная) | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-03-24T14:14:25.195Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/OptoSensor",
+      "title": "Настройка автомата с оптодатчиком | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-10-23T12:06:48.344Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/CableV2mUSB",
+      "title": "Кабель Vendista v.2 micro USB (WiFi) | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:52:42.061Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/WiFi_resistors_v2/5",
+      "title": "Инструкция по впайке резисторов для работы WiFi модуля на Vendista V2.5 | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:55:26.124Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/SetupWiFi",
+      "title": "Настройка WiFi модуля Vendista | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:52:39.583Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/ServicePrice",
+      "title": "Сервисное обслуживание терминалов Вендиста | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:52:35.314Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/FAQ",
+      "title": "Проблемы и решения по терминалам Vendista | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2025-10-30T05:52:48.962Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/Micromarket_Plata",
+      "title": "Инструкция по переделке платы для подключения Микромаркета к MDB | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:34.340Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/mdb_rs485_10pin",
+      "title": "Кабель Vendista V2 MDB_RS485 - 10 pin | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:38.454Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/NFCpayprotocol",
+      "title": "Протокол оплаты по NFC меткам для терминалов Vendista | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:26.024Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/NFCPaymaster",
+      "title": "Подключение NFC стикеров Paymaster | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:28.095Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/userfiles",
+      "title": "Загрузка файлов ресурсов для терминалов V2.5 | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:54:12.381Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/serverpay_ex",
+      "title": "Примеры запросов API для режима приема произвольной оплаты с терминала Vendista (для ритейла и парковок) | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2025-12-01T14:05:00.690Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/defen_api",
+      "title": "Описание API Vendista,  запрос /Transactions | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-01-13T05:58:46.782Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/CableMDB_10pin",
+      "title": " Кабель MDB - 10 pin | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:15.362Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/ThreeButtons_table",
+      "title": "Расширенные Настройки терминала Вендиста в режиме \"Три кнопки\".  | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:13.152Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/jf_bluetec_g23",
+      "title": "Особенности подключения к Jofemar Bluetec G23 | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:55:34.636Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/lte_module",
+      "title": "Внешний модуль LTE для терминалов Vendista | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:55:04.280Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/voltage_v2",
+      "title": "Решение проблемы с питанием Vendista (менее 5V) | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:54:42.669Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/TerminalBox25",
+      "title": "Инструкция по вскрытию корпуса Vendista v2.5 | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:54:31.328Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/TerminalBox30",
+      "title": "Инструкция по вскрытию корпуса Vendista v3 | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:54:33.345Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/acquiring",
+      "title": "Инструкция по подключению эквайринга Вендиста | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-07-30T09:32:37.770Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/FirstConnect",
+      "title": "Инструкция по подключению терминала Vendista | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:17.368Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/techdefine",
+      "title": "Техническое описание терминала Vendista | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-01-16T11:57:21.601Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/optron_rem",
+      "title": "Замена неисправного оптрона в терминале Вендиста v2  (Ошибка 3 и Ошибка 0) | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:56:11.536Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/mobile_faq",
+      "title": "Решение проблем с сотовой связью терминала Vendista. | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-06-16T11:31:30.717Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/replace_fuse",
+      "title": "Замена предохранителя Вендиста v2 | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:55:43.127Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/settings_LiveWater",
+      "title": "Настройки терминала Vendista для водомата Живая вода | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-10-23T11:46:51.554Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/dr_coffee_proxima",
+      "title": "Настройки терминала Вендиста с аппаратом Dr. Coffee (Proxima) | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-10-23T11:47:19.116Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/UpdateProgr",
+      "title": "Принудительное обновление (восстановление) прошивки на терминале Vendista | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:52:44.172Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/cable_mdb_filter",
+      "title": "Кабель MDB Vendista с фильтрующим конденсатором | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:55:36.688Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/vend_poweroff",
+      "title": "Выключение терминала Vendista | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-04-08T12:52:09.353Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/lte_full",
+      "title": "Настройка резервного канала LTE | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:55:08.529Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/slave_protocol",
+      "title": "Протокол работы терминала Vendista в режиме Slave  | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-04-21T09:31:45.142Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/history_rom",
+      "title": "История версий прошивки терминалов Vendista | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2026-02-03T14:40:25.581Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/faq_bank",
+      "title": "Вопросы и ответы по работе терминала Vendista с банком | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-05-15T08:23:10.911Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/demo_pulsev1",
+      "title": "Инструкция по настройке Pulse в Демо-режиме ( без привязки TID) на терминале Vendista версии v.1 | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2026-10-23T12:05:25.475Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/eva-dts",
+      "title": "Настройка и подключение для снятия аудита с вендинговых автоматов. | Vendista",
+      "read_depth": "detailed",
+      "source_updated_at": "2025-10-30T05:54:49.333Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/Garanty",
+      "title": "Гарантия на терминалы Вендиста. | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:52:46.338Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/CableMDB_RJ45",
+      "title": "Кабель MDB - RJ45 | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:54:40.652Z"
+    },
+    {
+      "url": "https://wiki.vendista.ru/home/Zayavka_remont",
+      "title": "Создание заявки на ремонт терминала | Vendista",
+      "read_depth": "indexed",
+      "source_updated_at": "2025-10-30T05:53:30.211Z"
+    }
+  ]
+}

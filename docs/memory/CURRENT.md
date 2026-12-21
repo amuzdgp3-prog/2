@@ -1,5 +1,8 @@
 # Текущее состояние
 
+21.12: docs/reference/vendista.md;83 URL/24 подробно.
+topic "vendista",135; только справка.
+
 13.12:частота+маршруты/чтение — docs/operations/route-research.md.
 backups/analyses/*-20261213/.
 
@@ -98,9 +101,8 @@ scripts/review-isolated-api-tests.py:новаяБД/фотоtmpfs/без credent
 
 ## Проект и среды
 
-- API: server.ts → routes/ → commands/; расчёты domain/, БД db/migrations.
-  PWA: App.tsx/screens, очередь db.ts/sync.ts. Про iVend и конкурентные тесты
-  README устарел:030,api/tests/concurrency.test.ts.
+- API: server.ts → routes/ → commands/; domain/, db/migrations.
+  PWA: App.tsx/screens, db.ts/sync.ts. README об iVend/тестах устарел:030,api/tests/concurrency.test.ts.
 - Windows-копия без .git: сначала LOCAL-README.md; исходники переносить в чистый
   Git checkout. Прод отдельно (077/078); не заменять его compose локальным. Автомиграция прода отключена (DECISION-104): сначала
   привилегированная миграция, затем новый API. Сохранить откат API/web и проверить HTTPS.
@@ -109,9 +111,8 @@ scripts/review-isolated-api-tests.py:новаяБД/фотоtmpfs/без credent
 
 ## Правила, на которых легко ошибиться
 
-- Клешня/отдача: игрушки текущего обслуживания — DECISION-091. Сохранённый ROI
-  и индикатор журнала используют базу предыдущего обслуживания; месячный roi3
-  берёт три обслуживания с добором до начала месяца — DECISION-012/091.
+- Клешня: игрушки текущего обслуживания —091; ROI/индикатор — база предыдущего
+  обслуживания; месячный roi3 — три обслуживания с добором до начала месяца (012/091).
 - Счётчик призов не обязателен — DECISION-059 уточняет старые правила.
   Расписание iVend: DECISION-076 уточняет DECISION-032; проверять текущую конфигурацию.
 - Бэкапы: DECISION-123 уточняет 088 (Mail.ru → этот ПК); проверять свежий успех.
