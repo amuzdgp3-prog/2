@@ -1,7 +1,7 @@
 # Текущее состояние
 
-21.12: docs/reference/vendista.md;83 URL/24 подробно.
-topic "vendista",135; только справка.
+21.12: Vendista135/136: docs/operations/vendista-pulse-audit.md.
+Спорные интервалы — PROGRESS в методе.
 
 13.12:частота+маршруты/чтение — docs/operations/route-research.md.
 backups/analyses/*-20261213/.

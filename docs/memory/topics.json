@@ -225,18 +225,25 @@
 },
 {
   "id": "vendista-docs",
-  "title": "Vendista: официальная wiki, платежи, логи, MDB, Pulse и API",
-  "keywords": "vendista вендиста wiki документация справочник api mdb pulse tid sim qr офлайн прошивка",
+  "title": "Vendista: wiki, история команд и сверка выручки по Pulse",
+  "keywords": "vendista вендиста wiki документация справочник api mdb pulse tid sim qr офлайн прошивка тариф импульс расхождение инкассация исследование",
   "entry": [
-    "scripts/memory.mjs"
+    "scripts/research/vendista_pulse_audit.py",
+    "scripts/research/vendista-pulse-extract.sql"
   ],
-  "related": [],
+  "related": [
+    "scripts/research/vendista-pulse-workbook.mjs",
+    "api/src/domain/counterChain.ts",
+    "api/src/commands/cashCollections.ts"
+  ],
   "tests": [
+    "scripts/research/vendista_pulse_audit_test.py",
     "scripts/memory.test.mjs"
   ],
   "decisions": [
-    "135"
+    "135",
+    "136"
   ],
-  "note": "Справочник docs/reference/vendista.md; каталог docs/reference/vendista-sources.json. Проверено 21.12.2026: 83 доступных адреса, 24 подробно; остальные проиндексированы. Точка входа — навигация памяти, прямой API Vendista не добавлялся. Списание, выдача и возврат различаются; суммы API в копейках, ID устройства не банковский TID. Перед применением сверять актуальный Swagger, сборку/прошивку/интерфейс и схемы. Расхождения тарифов, версий и путей API отмечены; видео/схемы-картинки/живой API не проверены. Проектные темы cashless/terminal-monitoring относятся к существующему iVend; внешний справочник не меняет проектные правила."
+  "note": "Wiki: docs/reference/vendista.md, каталог docs/reference/vendista-sources.json. Метод сверки: docs/operations/vendista-pulse-audit.md. Номер кабинета — удалить начальные50, нормализовать число. Текущая цена20 определяет состав; месяц по service_date с полным началом интервала. Владелец подтвердил наличные по исторической цене обслуживания. Безнал/доставленные тарифы/привязки сверять по времени; статус доставки не задаёт точного момента применения. Импульсы не равны наблюдённым сыгранным играм; отрицательный остаток не обнулять, спорные суммы не называть установленной недостачей. Инкассация всей сети: поправка только проверенной когорты, TECHNICIAN-расходы, вычет закрытых expected без переноса старой actual-разницы в долг. Источники/отчёт/следующий шаг в приватном PROGRESS (путь в методе); БД/приложение/терминалы без правок. Это не прямой импорт Vendista."
 }
 ]
