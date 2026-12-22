@@ -13,12 +13,12 @@ RemainAfterExit=yes
 WorkingDirectory=/var/lib/mail-yandex-copy
 User=root
 UMask=0077
-Environment=GOMAXPROCS=1
+Environment=GOMAXPROCS=2
 Environment=GOMEMLIMIT=384MiB
 Nice=15
 IOSchedulingClass=idle
 CPUAccounting=yes
-CPUQuota=35%
+CPUWeight=10
 MemoryAccounting=yes
 MemoryHigh=384M
 MemoryMax=512M
@@ -37,18 +37,18 @@ StandardError=append:/var/lib/mail-yandex-copy/progress.log
 ExecStart=/var/lib/mail-yandex-copy/bin/rclone copy \
   --config /var/lib/mail-yandex-copy/rclone.conf \
   --immutable --create-empty-src-dirs \
-  --transfers 1 --checkers 1 --max-backlog 1000 \
+  --transfers 8 --checkers 16 --max-backlog 1000 \
   --buffer-size 4M \
   --contimeout 30s --timeout 1h --retries 3 --low-level-retries 3 \
-  --stats 1m --stats-one-line --stats-log-level NOTICE --log-level INFO \
+  --stats 10s --stats-one-line --stats-log-level NOTICE --log-level INFO \
   mailru: "migration-yandex:Из Облака Mail"
 ExecStartPost=/var/lib/mail-yandex-copy/bin/rclone check \
   --config /var/lib/mail-yandex-copy/rclone.conf \
-  --one-way --size-only --checkers 1 --max-backlog 1000 \
+  --one-way --size-only --checkers 16 --max-backlog 1000 \
   --buffer-size 4M \
   --contimeout 30s --timeout 1h --retries 3 --low-level-retries 3 \
   --combined /var/lib/mail-yandex-copy/verification.txt \
-  --stats 1m --stats-one-line --stats-log-level NOTICE --log-level INFO \
+  --stats 10s --stats-one-line --stats-log-level NOTICE --log-level INFO \
   mailru: "migration-yandex:Из Облака Mail"
 ExecStartPost=/usr/bin/touch /var/lib/mail-yandex-copy/completed
 
