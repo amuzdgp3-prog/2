@@ -1,6 +1,6 @@
 # Текущее состояние
 
-22.12: Mail→Яндекс запущен, без лимита; далее итоговая сверка.
+22.12: Mail→Яндекс идёт, rclone1.76.1; далее итоговая сверка.
 Метод:docs/operations/mail-yandex-copy.md.
 
 21.12: Vendista135/136: docs/operations/vendista-pulse-audit.md.

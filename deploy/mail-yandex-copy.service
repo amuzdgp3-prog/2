@@ -34,19 +34,19 @@ NoNewPrivileges=yes
 ReadWritePaths=/var/lib/mail-yandex-copy
 StandardOutput=append:/var/lib/mail-yandex-copy/progress.log
 StandardError=append:/var/lib/mail-yandex-copy/progress.log
-ExecStart=/usr/bin/rclone copy \
+ExecStart=/var/lib/mail-yandex-copy/bin/rclone copy \
   --config /var/lib/mail-yandex-copy/rclone.conf \
   --immutable --create-empty-src-dirs \
   --transfers 1 --checkers 1 --max-backlog 1000 \
   --buffer-size 4M \
-  --contimeout 15s --timeout 2m --retries 3 --low-level-retries 3 \
+  --contimeout 30s --timeout 1h --retries 3 --low-level-retries 3 \
   --stats 1m --stats-one-line --stats-log-level NOTICE --log-level INFO \
   mailru: "migration-yandex:Из Облака Mail"
-ExecStartPost=/usr/bin/rclone check \
+ExecStartPost=/var/lib/mail-yandex-copy/bin/rclone check \
   --config /var/lib/mail-yandex-copy/rclone.conf \
   --one-way --size-only --checkers 1 --max-backlog 1000 \
   --buffer-size 4M \
-  --contimeout 15s --timeout 2m --retries 3 --low-level-retries 3 \
+  --contimeout 30s --timeout 1h --retries 3 --low-level-retries 3 \
   --combined /var/lib/mail-yandex-copy/verification.txt \
   --stats 1m --stats-one-line --stats-log-level NOTICE --log-level INFO \
   mailru: "migration-yandex:Из Облака Mail"
