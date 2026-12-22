@@ -1,5 +1,8 @@
 # Текущее состояние
 
+22.12: Mail→Яндекс запущен, без лимита; далее итоговая сверка.
+Метод:docs/operations/mail-yandex-copy.md.
+
 21.12: Vendista135/136: docs/operations/vendista-pulse-audit.md.
 Спорные интервалы — PROGRESS в методе.
 
@@ -8,14 +11,13 @@ backups/analyses/*-20261213/.
 
 12.12:134,iVend без VPN.
 
-09.12:133,497355b/01a0bbf GitHub/прод/локально:Админ в журналах/фото/фильтрах/
-отчётах/инкассации. API77/77,память9/9,web/UI/боевойSQL=API/HTTPS OK,БД прежняя.
-Проверки:docs/operations/admin-service-performer.md.
+09.12:133,497355b/01a0bbf: Админ, GitHub/прод/локально, БД прежняя;
+проверки OK:docs/operations/admin-service-performer.md.
 
 18.12:тарифы,чтение:docs/operations/cash-deficit-research.md.
 
 09.12: DECISION-132,82f7d63,GitHub/прод: связь только08:00–22:30 МСК,без ночи.
-22 теста/память9/9/сборки/HTTPS/боевой расчёт OK;компактная плитка131 сохранена.
+22 теста/память9/9/сборки/HTTPS/расчёт OK; плитка131 сохранена.
 
 03.12: DECISION-129, журнал:3 визита, нал/безнал рядом, раскрытие по строке.
 06e6c09: GitHub,прод/локально; HTTPS OK; тесты8+3,память9/9,UI OK.

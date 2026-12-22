@@ -1,0 +1,56 @@
+[Unit]
+Description=One-time copy from Mail Cloud to Yandex Disk
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/var/lib/mail-yandex-copy/rclone.conf
+ConditionPathExists=!/var/lib/mail-yandex-copy/completed
+StartLimitIntervalSec=3600
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/var/lib/mail-yandex-copy
+User=root
+UMask=0077
+Environment=GOMAXPROCS=1
+Environment=GOMEMLIMIT=384MiB
+Nice=15
+IOSchedulingClass=idle
+CPUAccounting=yes
+CPUQuota=35%
+MemoryAccounting=yes
+MemoryHigh=384M
+MemoryMax=512M
+TasksMax=64
+TimeoutStartSec=infinity
+TimeoutStopSec=30s
+Restart=on-failure
+RestartSec=5min
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ReadWritePaths=/var/lib/mail-yandex-copy
+StandardOutput=append:/var/lib/mail-yandex-copy/progress.log
+StandardError=append:/var/lib/mail-yandex-copy/progress.log
+ExecStart=/usr/bin/rclone copy \
+  --config /var/lib/mail-yandex-copy/rclone.conf \
+  --immutable --create-empty-src-dirs \
+  --transfers 1 --checkers 1 --max-backlog 1000 \
+  --buffer-size 4M \
+  --contimeout 15s --timeout 2m --retries 3 --low-level-retries 3 \
+  --stats 1m --stats-one-line --stats-log-level NOTICE --log-level INFO \
+  mailru: "migration-yandex:Из Облака Mail"
+ExecStartPost=/usr/bin/rclone check \
+  --config /var/lib/mail-yandex-copy/rclone.conf \
+  --one-way --size-only --checkers 1 --max-backlog 1000 \
+  --buffer-size 4M \
+  --contimeout 15s --timeout 2m --retries 3 --low-level-retries 3 \
+  --combined /var/lib/mail-yandex-copy/verification.txt \
+  --stats 1m --stats-one-line --stats-log-level NOTICE --log-level INFO \
+  mailru: "migration-yandex:Из Облака Mail"
+ExecStartPost=/usr/bin/touch /var/lib/mail-yandex-copy/completed
+
+[Install]
+WantedBy=multi-user.target
