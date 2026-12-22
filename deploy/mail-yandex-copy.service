@@ -37,16 +37,16 @@ StandardError=append:/var/lib/mail-yandex-copy/progress.log
 ExecStart=/var/lib/mail-yandex-copy/bin/rclone copy \
   --config /var/lib/mail-yandex-copy/rclone.conf \
   --immutable --create-empty-src-dirs \
-  --transfers 8 --checkers 16 --max-backlog 1000 \
-  --buffer-size 4M \
-  --contimeout 30s --timeout 1h --retries 3 --low-level-retries 3 \
+  --transfers 16 --checkers 8 --max-backlog 4000 \
+  --buffer-size 4M --tpslimit 8 --tpslimit-burst 1 \
+  --contimeout 30s --timeout 1h --retries 3 --low-level-retries 10 \
   --stats 10s --stats-one-line --stats-log-level NOTICE --log-level INFO \
   mailru: "migration-yandex:Из Облака Mail"
 ExecStartPost=/var/lib/mail-yandex-copy/bin/rclone check \
   --config /var/lib/mail-yandex-copy/rclone.conf \
-  --one-way --size-only --checkers 16 --max-backlog 1000 \
-  --buffer-size 4M \
-  --contimeout 30s --timeout 1h --retries 3 --low-level-retries 3 \
+  --one-way --size-only --checkers 8 --max-backlog 4000 \
+  --buffer-size 4M --tpslimit 8 --tpslimit-burst 1 \
+  --contimeout 30s --timeout 1h --retries 3 --low-level-retries 10 \
   --combined /var/lib/mail-yandex-copy/verification.txt \
   --stats 10s --stats-one-line --stats-log-level NOTICE --log-level INFO \
   mailru: "migration-yandex:Из Облака Mail"
