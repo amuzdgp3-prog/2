@@ -130,7 +130,7 @@ export function MachinesTab({ onDone, onError }: TabProps) {
         <div><h2>Аппараты</h2><p>Размещение, оборудование и настройки парка</p></div>
         <div className="am-actions">
           <button aria-pressed={stickerMode} onClick={() => { setStickerMode(!stickerMode); setSelectedStickers(new Set()); }}>{stickerMode ? 'Завершить выбор' : 'Наклейки'}</button>
-          <button className="primary" onClick={() => open('install')}>＋ Установить аппарат</button>
+          <button className="primary" disabled={loading || loadFailed} onClick={() => open('install')}>＋ Установить аппарат</button>
         </div>
       </div>
       <div className="am-stats" aria-label="Сводка по всему парку">
@@ -184,7 +184,7 @@ export function MachinesTab({ onDone, onError }: TabProps) {
       <StickerSheet machines={selectedMachines} />
       {operation && <MachineDialog title={`${actionTitles[operation.action]}${machine ? ` · № ${machine.machine_number}` : ''}`} onClose={close} pending={pending}>
         {dialogError && <div className="alert error" role="alert">{dialogError}</div>}
-        {operation.action === 'install' ? <InstallMachineForm locations={addressLocations} terminals={freeTerminals} onDone={done} onError={reportDialogError} /> : operation.action === 'edit' && machine ? <EditMachineForm key={machine.machine_number} machine={machine} onDone={done} onError={reportDialogError} /> : machine && <form onSubmit={submit}>
+        {operation.action === 'install' ? <InstallMachineForm machines={machines} locations={addressLocations} terminals={freeTerminals} onDone={done} onError={reportDialogError} /> : operation.action === 'edit' && machine ? <EditMachineForm key={machine.machine_number} machine={machine} onDone={done} onError={reportDialogError} /> : machine && <form onSubmit={submit}>
           {operation.action === 'bind' && <label>Свободный терминал<select required value={choice} onChange={(event) => setChoice(event.target.value)}><option value="">Выберите терминал</option>{freeTerminals.map((terminal) => <option key={terminal.id} value={terminal.id}>{terminal.serial}</option>)}</select>{!freeTerminals.length && <span className="am-hint">Свободных терминалов нет. Добавьте их во вкладке «Терминалы».</span>}</label>}
           {operation.action === 'unbind' && <p>Терминал {machine.terminal_serial} будет снят с аппарата и возвращён на склад.</p>}
           {operation.action === 'toys' && <label>Набор игрушек<select required value={choice} onChange={(event) => setChoice(event.target.value)}><option value="">Выберите набор</option>{toySets.map((set) => <option key={set.id} value={set.id}>{set.name}</option>)}</select>{!toySets.length && <span className="am-hint">Сначала создайте набор во вкладке «Игрушки».</span>}</label>}

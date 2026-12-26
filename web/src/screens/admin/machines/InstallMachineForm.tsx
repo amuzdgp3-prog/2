@@ -1,15 +1,17 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../../../api';
 import type { RentPeriod } from './types';
-import type { Terminal, Location, TabProps } from '../types';
+import type { Machine, Terminal, Location, TabProps } from '../types';
 import { Section } from '../shared/Section';
+import { nextMachineNumber } from './nextMachineNumber';
 
 export function InstallMachineForm({
+  machines,
   locations,
   terminals,
   onDone,
   onError,
-}: TabProps & { locations: Location[]; terminals: Terminal[] }) {
+}: TabProps & { machines: Machine[]; locations: Location[]; terminals: Terminal[] }) {
   // Тип берётся из справочника (DECISION-047), а не вводится руками: раньше опечатка заводила
   // новый тип молча. Отключённые типы в список не попадают.
   const [machineTypes, setMachineTypes] = useState<Array<{ name: string; is_active: boolean }>>([]);
@@ -20,8 +22,8 @@ export function InstallMachineForm({
       .catch(() => setMachineTypes([]));
   }, []);
 
-  const [form, setForm] = useState({
-    machineNumber: '',
+  const [form, setForm] = useState(() => ({
+    machineNumber: nextMachineNumber(machines.map((machine) => machine.machine_number)),
     machineType: '',
     model: '',
     pricePerGame: '100',
@@ -32,7 +34,7 @@ export function InstallMachineForm({
     initialPrizeCounter: '0',
     terminalId: '',
     monthlyRent: '',
-  });
+  }));
   const [currentRent, setCurrentRent] = useState<RentPeriod | null | undefined>(undefined);
 
   useEffect(() => {
@@ -95,8 +97,8 @@ export function InstallMachineForm({
         <div className="stack">
           <div className="grid-2">
             <div>
-              <label>Номер аппарата</label>
-              <input value={form.machineNumber} onChange={set('machineNumber')} required />
+              <label htmlFor="install-machine-number">Номер аппарата</label>
+              <input id="install-machine-number" value={form.machineNumber} onChange={set('machineNumber')} required />
             </div>
             <div>
               <label>Тип</label>

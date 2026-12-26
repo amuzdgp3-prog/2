@@ -1,5 +1,7 @@
 # Текущее состояние
 
+26.12:137,номер:тесты5/5,web OK;GitHub/прод в работе.
+
 21.12: Vendista135/136: docs/operations/vendista-pulse-audit.md.
 Спорные интервалы — PROGRESS в методе.
 
@@ -86,13 +88,11 @@ UNMATCHED нет, штатный iVend успешен. Скрипты и про�
 24.11: фотоADMIN/TECHNICIAN:117,5165380 GitHub/прод/локально,29/29,smoke OK.
 FORBIDDEN: «Редактировать»→«Сохранить»; откат в117.
 
-24.11: аудит1, master6be7f16, codex/review-stage1-20261124;
-[карта](../audits/2026-11-24/stage1.md). Чужие README/sync/reports/research исключены.
-332 теста:328 pass/4 fail (day_close3:даты против109;expenses XLSX1:assertions),
-дефекты не доказаны. СборкиAPI/web,память9/9,OCR4/4,preflight OK.
-scripts/review-isolated-api-tests.py:новаяБД/фотоtmpfs/без credentials.
-Далее: бизнес-правила, независимые финсценарии, RBAC, browser offline
-(ещё не проверен); гипотезы не считать дефектами. Бизнес-логика прежняя.
+24.11: аудит1,6be7f16,codex/review-stage1-20261124; [карта](../audits/2026-11-24/stage1.md).
+Тесты328/332;4 сбоя:day_close3/даты109,expenses XLSX1/assertions;дефекты не доказаны.
+СборкиAPI/web,память9/9,OCR4/4,preflight OK; БД изолирована скриптом
+scripts/review-isolated-api-tests.py. Чужие README/sync/reports/research исключены.
+Далее:бизнес-правила,финсценарии,RBAC,browser offline;гипотезы не считать дефектами.
 
 18–21.11: OCR/превью — DECISION-114–116, прод/локально, проверки OK.
 17.11: снимок :00, локально :05, OCR :10 МСК — DECISION-113;
