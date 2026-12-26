@@ -1,6 +1,6 @@
 # Текущее состояние
 
-26.12:137,номер:тесты5/5,web OK;GitHub/прод в работе.
+26.12:137,1022b6f,GitHub/прод OK;docs/operations/next-machine-number.md.
 
 21.12: Vendista135/136: docs/operations/vendista-pulse-audit.md.
 Спорные интервалы — PROGRESS в методе.
