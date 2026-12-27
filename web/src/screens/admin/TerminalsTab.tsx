@@ -76,6 +76,10 @@ export function TerminalsTab({ onDone, onError }: TabProps) {
   const machinesWithoutTerminal = machines.filter(
     (machine) => machine.status !== 'RETIRED' && !boundMachines.has(machine.machine_number),
   );
+  const machineAddresses = new Map(machines.map((machine) => [
+    machine.machine_number,
+    machine.address?.trim() || machine.location_name?.trim() || 'адрес не указан',
+  ]));
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
@@ -209,6 +213,11 @@ export function TerminalsTab({ onDone, onError }: TabProps) {
               <div className="muted">
                 {terminal.bound_machine ? `на аппарате № ${terminal.bound_machine}` : 'на складе'}
               </div>
+              {terminal.bound_machine && (
+                <div className="muted">
+                  {machineAddresses.get(String(terminal.bound_machine)) ?? 'адрес не указан'}
+                </div>
+              )}
               {Number(terminal.unmatched_count ?? 0) > 0 && (
                 <div className="alert error" style={{ marginTop: 6 }}>
                   Непривязанный безнал: {terminal.unmatched_count} транз. на{' '}
