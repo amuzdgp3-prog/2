@@ -8,8 +8,9 @@ import { machineQrValue, QrCode } from '../components/ui/QrCode';
 import { RoiBadge } from '../components/ui/RoiBadge';
 import { ReplaceMachineForm } from './ReplaceMachine';
 import { MachineClawPanel } from '../components/claw/MachineClawPanel';
-import { readCachedMachines, type CachedMachine } from '../db';
+import { cacheMachines, readCachedMachines, type CachedMachine } from '../db';
 import { ServiceHistory } from './history/ServiceHistory';
+import { InitialCountersForm } from './history/InitialCountersForm';
 import type { ServiceRow } from './history/types';
 import './history/MachineCard.css';
 
@@ -34,6 +35,7 @@ export default function HistoryScreen() {
   const [tab, setTab] = useState<Tab>('history');
   const [showQr, setShowQr] = useState(false);
   const [showReplace, setShowReplace] = useState(false);
+  const [showInitialCounters, setShowInitialCounters] = useState(false);
   const [rows, setRows] = useState<ServiceRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -45,6 +47,7 @@ export default function HistoryScreen() {
   useEffect(() => {
     let cancelled = false;
     setMachineInfo(undefined);
+    setShowInitialCounters(false);
     const apply = (machines: CachedMachine[]) => {
       if (!cancelled) setMachineInfo(machines.find((item) => item.machine_number === machineNumber));
     };
@@ -124,6 +127,7 @@ export default function HistoryScreen() {
             <div className="mch-more-menu">
               <button type="button" onClick={(event) => { setShowQr(!showQr); event.currentTarget.closest('details')?.removeAttribute('open'); }}>QR-код аппарата</button>
               {user?.role === 'ADMIN' && <button type="button" onClick={(event) => { setShowReplace(!showReplace); event.currentTarget.closest('details')?.removeAttribute('open'); }}>Заменить аппарат</button>}
+              {user?.role === 'ADMIN' && machineInfo?.placement_id && <button type="button" onClick={(event) => { setShowInitialCounters(!showInitialCounters); setError(null); event.currentTarget.closest('details')?.removeAttribute('open'); }}>Начальные показания</button>}
             </div>
           </details>
         </div>
@@ -137,6 +141,14 @@ export default function HistoryScreen() {
       {showReplace && user?.role === 'ADMIN' && <ReplaceMachineForm oldMachineNumber={machineNumber} onDone={(message) => { setNotice(message); setShowReplace(false); }} onError={(caught) => setError((caught as Error).message)} />}
       {error && <div className="alert error" role="alert">{error}</div>}
       {notice && <div className="alert ok" role="status">{notice}</div>}
+      {showInitialCounters && user?.role === 'ADMIN' && <InitialCountersForm key={machineNumber}
+        machineNumber={machineNumber} onClose={() => setShowInitialCounters(false)} onDone={(message) => {
+          setNotice(message); setError(null); setShowInitialCounters(false); void load();
+          void api.get<CachedMachine[]>('/api/machines').then(async (machines) => {
+            setMachineInfo(machines.find((machine) => machine.machine_number === machineNumber));
+            await cacheMachines(machines);
+          }).catch(() => setError('Показания сохранены, но карточку не удалось обновить. Обновите страницу.'));
+        }} />}
 
       {stats && <>
         <div className="mch-stats">

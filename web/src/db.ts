@@ -15,6 +15,10 @@ export interface CachedMachine {
   address: string | null;
   timezone: string | null;
   placement_id: number | null;
+  /** Existing API fields; optional for catalogues cached by older clients. */
+  placement_started_at?: string | null;
+  initial_game_counter?: number | null;
+  initial_prize_counter?: number | null;
   previous_game_counter: number;
   previous_prize_counter: number;
   last_service_at: string | null;
