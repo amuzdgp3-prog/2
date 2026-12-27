@@ -1,5 +1,8 @@
 # Текущее состояние
 
+27.12: цена/частота,read-only:docs/operations/price-frequency-report.md;
+backups/analyses/price20-frequency-20261227/;БД без правок.
+
 27.12:138/2c55495,GitHub/прод OK.
 
 26.12:137,1022b6f,GitHub/прод OK;docs/operations/next-machine-number.md.
@@ -82,10 +85,8 @@ backups/analyses/cashless-variants-20261129/verified.json.
 25.11: терминалы №101–105/сводка — DECISION-121/120, ce567b2/b017949,
 GitHub/прод/локально, проверки OK.
 
-24.11.2026: №150 — дата установки и привязка терминала исправлены на проде
-с аудитом/бэкапами (DECISION-118/119). Backfill сопоставил 31 платёж,
-UNMATCHED нет, штатный iVend успешен. Скрипты и проверки — в решениях;
-схема/API не менялись, локальная БД обновится почасовым снимком.
+24.11: №150,DECISION-118/119:установка/терминал исправлены на проде;
+аудит/бэкапы,31 платёж,UNMATCHED0,iVend OK;локально — почасовым снимком.
 
 24.11: фотоADMIN/TECHNICIAN:117,5165380 GitHub/прод/локально,29/29,smoke OK.
 FORBIDDEN: «Редактировать»→«Сохранить»; откат в117.
