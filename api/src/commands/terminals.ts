@@ -5,6 +5,25 @@ import { lockMachines } from '../lib/locks.js';
 import { assertAdmin } from '../lib/scope.js';
 import { rematchCashless } from './cashless.js';
 
+async function duplicateTerminalMessage(client: Client, serial: string): Promise<string> {
+  const existing = await client.query(
+    `SELECT t.status, b.machine_number,
+            coalesce(nullif(btrim(p.address), ''), nullif(btrim(l.name), ''), 'адрес не указан') AS address
+     FROM terminals t
+     LEFT JOIN terminal_bindings b ON b.terminal_id = t.id AND b.ended_at IS NULL
+     LEFT JOIN machine_placements p ON p.machine_number = b.machine_number AND p.ended_at IS NULL
+     LEFT JOIN locations l ON l.id = b.location_id
+     WHERE t.serial = $1`,
+    [serial],
+  );
+  const terminal = existing.rows[0];
+  if (terminal?.machine_number) {
+    return `Данный терминал уже стоит на аппарате № ${terminal.machine_number}, ${terminal.address}`;
+  }
+  if (terminal?.status === 'RETIRED') return 'Данный терминал уже существует и выведен из оборота';
+  return 'Данный терминал уже существует и находится на складе';
+}
+
 export async function createTerminal(
   client: Client,
   actor: Actor,
@@ -16,9 +35,14 @@ export async function createTerminal(
   const serial = input.serial.trim();
   if (serial === '') throw badRequest('SERIAL_REQUIRED', 'серийный номер не может быть пустым');
   const inserted = await client.query(
-    `INSERT INTO terminals (serial, provider, label) VALUES ($1, $2, $3) RETURNING *`,
+    `INSERT INTO terminals (serial, provider, label) VALUES ($1, $2, $3)
+     ON CONFLICT (serial) DO NOTHING RETURNING *`,
     [serial, input.provider, input.label ?? ''],
   );
+  if (!inserted.rowCount) {
+    // ON CONFLICT сохраняет транзакцию пригодной для чтения и при одновременных добавлениях.
+    throw conflict('CONSTRAINT_VIOLATION', await duplicateTerminalMessage(client, serial));
+  }
   await auditInsert(client, actor, 'terminal', inserted.rows[0].id, inserted.rows[0]);
   return inserted.rows[0];
 }

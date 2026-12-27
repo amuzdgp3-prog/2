@@ -1,5 +1,7 @@
 # Текущее состояние
 
+27.12:139:API18/18,tmpfs,типы OK.Далее:GitHub/выпуск API.
+
 27.12: выручка/диапазоны/частота:docs/operations/price-frequency-report.md;
 backups/analyses/price20-frequency-20261227/;БД без правок.
 
@@ -15,9 +17,8 @@ backups/analyses/*-20261213/.
 
 12.12:134,iVend без VPN.
 
-09.12:133,497355b/01a0bbf,GitHub/прод/локально:Админ в журналах/фото/фильтрах/
-отчётах/инкассации. API77/77,память9/9,web/UI/SQL=API/HTTPS OK,БД прежняя.
-docs/operations/admin-service-performer.md.
+09.12:133,497355b/01a0bbf,GitHub/прод/локально;API77/77,память9/9,
+web/UI/SQL/HTTPS OK;docs/operations/admin-service-performer.md.
 
 18.12:тарифы,чтение:docs/operations/cash-deficit-research.md.
 
