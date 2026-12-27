@@ -1,16 +1,16 @@
 # Текущее состояние
 
-27.12:143/38be001,прод OK;локальнаяБД прежняя.139–142 OK.
+27.12: счётчики:docs/operations/placement-initial-counters.md;форма согласована.
+143/38be001,прод OK;локальнаяБД прежняя;139–142 OK.
 
-27.12: выручка/диапазоны/частота:docs/operations/price-frequency-report.md;
+27.12:частота:docs/operations/price-frequency-report.md;
 backups/analyses/price20-frequency-20261227/;БД без правок.
 
-27.12:138/2c55495,GitHub/прод OK.
+27.12:138/2c55495 OK.
 
-26.12:137,1022b6f,GitHub/прод OK;docs/operations/next-machine-number.md.
+26.12:137/1022b6f OK;docs/operations/next-machine-number.md.
 
-21.12: Vendista135/136: docs/operations/vendista-pulse-audit.md.
-Спорные интервалы — PROGRESS в методе.
+21.12:Vendista135/136:docs/operations/vendista-pulse-audit.md;споры — PROGRESS.
 
 13.12:частота+маршруты/чтение — docs/operations/route-research.md.
 backups/analyses/*-20261213/.
