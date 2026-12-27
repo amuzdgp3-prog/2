@@ -23,9 +23,22 @@ function toLocalInput(iso: string): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+function matchesTerminalSearch(
+  terminal: Record<string, string | number | null>,
+  address: string | undefined,
+  search: string,
+): boolean {
+  const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const text = [terminal.serial, terminal.bound_machine, address]
+    .map((value) => String(value ?? '').toLowerCase())
+    .join(' ');
+  return words.every((word) => text.includes(word));
+}
+
 export function TerminalsTab({ onDone, onError }: TabProps) {
   const [terminals, setTerminals] = useState<Array<Record<string, string | number | null>>>([]);
   const [machines, setMachines] = useState<Machine[]>([]);
+  const [search, setSearch] = useState('');
   const [serial, setSerial] = useState('');
   const [similar, setSimilar] = useState<SimilarTerminal[]>([]);
   const [provider, setProvider] = useState('');
@@ -78,8 +91,11 @@ export function TerminalsTab({ onDone, onError }: TabProps) {
   );
   const machineAddresses = new Map(machines.map((machine) => [
     machine.machine_number,
-    machine.address?.trim() || machine.location_name?.trim() || 'адрес не указан',
+    machine.address?.trim() || machine.location_name?.trim() || '',
   ]));
+  const visibleTerminals = terminals.filter((terminal) => matchesTerminalSearch(
+    terminal, machineAddresses.get(String(terminal.bound_machine ?? '')), search,
+  ));
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
@@ -205,7 +221,28 @@ export function TerminalsTab({ onDone, onError }: TabProps) {
         )}
       </Section>
 
-      {terminals.map((terminal) => (
+      <Section title="Поиск терминалов">
+        <div className="stack">
+          <label htmlFor="terminal-search">Номер терминала, номер аппарата или адрес</label>
+          <input
+            id="terminal-search"
+            type="search"
+            placeholder="Введите номер или часть адреса"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <div className="row">
+            <span className="muted" role="status">Показано: {visibleTerminals.length} из {terminals.length}</span>
+            {search && <button type="button" onClick={() => setSearch('')}>Сбросить поиск</button>}
+          </div>
+        </div>
+      </Section>
+
+      {visibleTerminals.length === 0 && search.trim() && (
+        <div className="muted">Терминалы не найдены. Попробуйте другой номер или адрес.</div>
+      )}
+
+      {visibleTerminals.map((terminal) => (
         <div className="card" key={terminal.id as number}>
           <div className="row">
             <div>
@@ -215,7 +252,7 @@ export function TerminalsTab({ onDone, onError }: TabProps) {
               </div>
               {terminal.bound_machine && (
                 <div className="muted">
-                  {machineAddresses.get(String(terminal.bound_machine)) ?? 'адрес не указан'}
+                  {machineAddresses.get(String(terminal.bound_machine)) || 'адрес не указан'}
                 </div>
               )}
               {Number(terminal.unmatched_count ?? 0) > 0 && (
