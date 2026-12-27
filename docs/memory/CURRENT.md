@@ -1,6 +1,6 @@
 # Текущее состояние
 
-27.12:138;далее GitHub/выпуск web,декабрь.
+27.12:138/2c55495,GitHub/прод OK.
 
 26.12:137,1022b6f,GitHub/прод OK;docs/operations/next-machine-number.md.
 
