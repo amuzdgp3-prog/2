@@ -13,6 +13,7 @@ import { SYSTEM_ACTOR, type Actor } from './lib/audit.js';
 import { registerAuthRoutes } from './routes/auth.js';
 import { registerCashlessRoutes } from './routes/cashless.js';
 import { registerCatalogRoutes } from './routes/catalog.js';
+import { registerMachineInitialCounterRoutes } from './routes/machineInitialCounters.js';
 import { registerClientEventRoutes } from './routes/clientEvents.js';
 import { registerCounterPhotoRoutes } from './routes/counterPhotoChecks.js';
 import { registerExpenseRoutes } from './routes/expenses.js';
@@ -183,6 +184,7 @@ export async function buildServer() {
 
   await registerAuthRoutes(app);
   await registerCatalogRoutes(app);
+  await registerMachineInitialCounterRoutes(app);
   await registerServiceRoutes(app);
   await registerServiceVisitPhotoRoutes(app);
   await registerCashlessRoutes(app);
