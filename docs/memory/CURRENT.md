@@ -1,5 +1,7 @@
 # Текущее состояние
 
+27.12:138;далее GitHub/выпуск web,декабрь.
+
 26.12:137,1022b6f,GitHub/прод OK;docs/operations/next-machine-number.md.
 
 21.12: Vendista135/136: docs/operations/vendista-pulse-audit.md.
@@ -10,14 +12,14 @@ backups/analyses/*-20261213/.
 
 12.12:134,iVend без VPN.
 
-09.12:133,497355b/01a0bbf GitHub/прод/локально:Админ в журналах/фото/фильтрах/
-отчётах/инкассации. API77/77,память9/9,web/UI/боевойSQL=API/HTTPS OK,БД прежняя.
-Проверки:docs/operations/admin-service-performer.md.
+09.12:133,497355b/01a0bbf,GitHub/прод/локально:Админ в журналах/фото/фильтрах/
+отчётах/инкассации. API77/77,память9/9,web/UI/SQL=API/HTTPS OK,БД прежняя.
+docs/operations/admin-service-performer.md.
 
 18.12:тарифы,чтение:docs/operations/cash-deficit-research.md.
 
 09.12: DECISION-132,82f7d63,GitHub/прод: связь только08:00–22:30 МСК,без ночи.
-22 теста/память9/9/сборки/HTTPS/боевой расчёт OK;компактная плитка131 сохранена.
+22теста/память9/9/сборки/HTTPS/боевой расчёт OK;плитка131 сохранена.
 
 03.12: DECISION-129, журнал:3 визита, нал/безнал рядом, раскрытие по строке.
 06e6c09: GitHub,прод/локально; HTTPS OK; тесты8+3,память9/9,UI OK.
