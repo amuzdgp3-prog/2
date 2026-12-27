@@ -1,6 +1,6 @@
 # Текущее состояние
 
-27.12: цена/частота+1–2vs3–5,read-only:docs/operations/price-frequency-report.md;
+27.12: выручка/диапазоны/частота:docs/operations/price-frequency-report.md;
 backups/analyses/price20-frequency-20261227/;БД без правок.
 
 27.12:138/2c55495,GitHub/прод OK.
