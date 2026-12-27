@@ -1,6 +1,6 @@
 # Текущее состояние
 
-27.12:139:API18/18,tmpfs,типы OK.Далее:GitHub/выпуск API.
+27.12:139,5eedc1d,GitHub/прод/локально OK;API18/18.
 
 27.12: выручка/диапазоны/частота:docs/operations/price-frequency-report.md;
 backups/analyses/price20-frequency-20261227/;БД без правок.
