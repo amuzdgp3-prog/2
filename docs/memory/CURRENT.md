@@ -1,6 +1,6 @@
 # Текущее состояние
 
-27.12: счётчики:docs/operations/placement-initial-counters.md;форма144 готова.
+27.12:счётчики144:docs/operations/placement-initial-counters.md;прод/локально OK.
 143/38be001,прод OK;локальнаяБД прежняя;139–142 OK.
 
 27.12:частота:docs/operations/price-frequency-report.md;
