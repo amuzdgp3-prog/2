@@ -24,6 +24,44 @@ async function duplicateTerminalMessage(client: Client, serial: string): Promise
   return 'Данный терминал уже существует и находится на складе';
 }
 
+function formatPlacementTime(value: Date, seconds = true): string {
+  return new Intl.DateTimeFormat('ru-RU', {
+    timeZone: 'Europe/Moscow',
+    day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: seconds ? '2-digit' : undefined,
+    hour12: false,
+  }).format(value).replace(', ', ' в ');
+}
+
+async function missingPlacementMessage(client: Client, machineNumber: string, startedAt: string): Promise<string> {
+  const result = await client.query<{ started_at: Date; ended_at: Date | null; selectable_at: Date }>(
+    `SELECT started_at, ended_at,
+            date_trunc('minute', started_at)
+              + CASE WHEN started_at = date_trunc('minute', started_at)
+                     THEN interval '0 minutes' ELSE interval '1 minute' END AS selectable_at
+     FROM machine_placements
+     WHERE machine_number = $1
+     ORDER BY CASE WHEN started_at > $2::timestamptz THEN 0 ELSE 1 END,
+              CASE WHEN started_at > $2::timestamptz THEN started_at END ASC,
+              started_at DESC
+     LIMIT 1`,
+    [machineNumber, startedAt],
+  );
+  const placement = result.rows[0];
+  if (!placement) {
+    return `У аппарата № ${machineNumber} нет установок. Сначала установите аппарат на точке, затем выберите дату и время переноса терминала.`;
+  }
+  const prefix = `На выбранную дату и время аппарат № ${machineNumber} не был установлен. `;
+  if (placement.ended_at) {
+    return prefix
+      + `Период установки: с ${formatPlacementTime(placement.started_at)} (МСК) до ${formatPlacementTime(placement.ended_at)} (МСК). `
+      + 'Выберите время внутри этого периода, до момента снятия аппарата.';
+  }
+  return prefix
+    + `Аппарат установлен ${formatPlacementTime(placement.started_at)} (МСК). `
+    + `Выберите дату и время переноса не раньше ${formatPlacementTime(placement.selectable_at, false)} (МСК).`;
+}
+
 export async function createTerminal(
   client: Client,
   actor: Actor,
@@ -159,7 +197,7 @@ export async function bindTerminal(
     [input.machineNumber, input.startedAt],
   );
   if (placement.rowCount === 0) {
-    throw badRequest('NO_PLACEMENT_AT_TIME', 'на этот момент аппарат не был установлен ни на одной точке');
+    throw badRequest('NO_PLACEMENT_AT_TIME', await missingPlacementMessage(client, input.machineNumber, input.startedAt));
   }
 
   // Locked before the occupancy check (not just before the final insert) so two concurrent binds
