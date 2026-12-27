@@ -1,6 +1,6 @@
 # Текущее состояние
 
-27.12:139–142:терминалы,GitHub/прод/локально OK;7файлов→LF.
+27.12:143:чеки,репетиция/preview OK;далее прод.139–142 OK.
 
 27.12: выручка/диапазоны/частота:docs/operations/price-frequency-report.md;
 backups/analyses/price20-frequency-20261227/;БД без правок.
