@@ -1,6 +1,6 @@
 # Текущее состояние
 
-27.12:139,5eedc1d,GitHub/прод/локально OK;API18/18.
+27.12:139,5eedc1d,GitHub/прод/локально OK;API18/18;7отличий=только CRLF.
 
 27.12: выручка/диапазоны/частота:docs/operations/price-frequency-report.md;
 backups/analyses/price20-frequency-20261227/;БД без правок.
