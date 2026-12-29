@@ -1,6 +1,6 @@
 # Текущее состояние
 
-29.12:docs/operations/service-cost-report.md;модель.
+29.12:docs/operations/service-cost-report.md;числа.
 
 27.12:счётчики144:docs/operations/placement-initial-counters.md;прод/локально OK.
 143/38be001,прод OK;локальнаяБД прежняя;139–142 OK.

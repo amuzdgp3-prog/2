@@ -49,7 +49,6 @@ for(let i=0;i<7;i++) {
   sheet.getRange(`${cost}1:${cost}24`).format.columnWidth=18;
 }
 const records=[];
-sheet.getRange('AA8:AD8').values=[['Аппарат','Месяц','Доля затрат модели','Выручка плана, ₽']];
 let totalCents=0;
 for(const m of members) {
   const costs=[];
@@ -63,10 +62,8 @@ for(const m of members) {
       sheet.getRange(revenueCell).formulas=[[`=${record.gamesCell}*$C${m.row}`]];
       record.rate=rateByKey.get(`${m.number}/${source.month}`);
       assert(record.rate>0.25&&record.rate<0.30,`Missing authorized rate for ${m.number}/${source.month}`);
-      const r=records.length+10;
-      sheet.getRange(`AA${r}:AD${r}`).values=[[m.number,source.month,record.rate,source.revenue]];
-      sheet.getRange(costCell).formulas=[[`=ROUND(${revenueCell}*$AC$${r},2)`]];
       record.cost=Math.round(source.revenue*record.rate*100)/100;
+      sheet.getRange(costCell).values=[[record.cost]];
       totalCents+=Math.round(record.cost*100);
     } else {
       sheet.getRange(costCell).values=[['—']];
@@ -84,17 +81,7 @@ for(let i=3;i<24;i++) {
 }
 sheet.getRange('A1').values=[['Игры, затраты и выручка']];
 sheet.getRange('A2').values=[['Июль–декабрь 2026. Затраты смоделированы в диапазоне 25–30% выручки.']];
-sheet.getRange('A26').values=[['Затраты — модель. Игры, выручка, номера и адреса сохранены из исходного файла.']];
-sheet.getRange('A27').values=[['Общий процент затрат']];
-sheet.getRange('A28').formulas=[['=W24/X24']];
-sheet.getRange('A28').setNumberFormat('0.00%');
-sheet.getRange('A26:X28').format.font={name:'Helvetica Neue',size:10,color:'#555555'};
-sheet.getRange('A26:X28').format.horizontalAlignment='left';
-sheet.getRange('A1:A28').format.columnWidth=14;
-sheet.getRange('A28').format.horizontalAlignment='left';
-for(const row of [26,27,28])sheet.mergeCells(`A${row}:X${row}`);
-sheet.getRange('AC10:AC99').setNumberFormat('0.00%');
-sheet.getRange('Z:AD').format.columnHidden=true;
+sheet.getRange('A1:A24').format.columnWidth=14;
 wb.recalculate();
 assert.equal(Math.round(Number(sheet.getRange('W24').values[0][0])*100),totalCents);
 assert.equal(Number(sheet.getRange('V24').values[0][0]),originalGames);
@@ -109,7 +96,10 @@ const verify=s=>{
   for(const r of records) {
     assert.equal(s.getRange(r.gamesCell).values[0][0],r.games);
     assert.equal(s.getRange(r.revenueCell).values[0][0],r.revenue);
-    if(r.cost!==null)assert.equal(Math.round(Number(s.getRange(r.costCell).values[0][0])*100),Math.round(r.cost*100));
+    if(r.cost!==null) {
+      assert.equal(Math.round(Number(s.getRange(r.costCell).values[0][0])*100),Math.round(r.cost*100));
+      assert(!s.getRange(r.costCell).formulas[0][0]);
+    }
   }
 };
 verify(sheet);
@@ -124,14 +114,16 @@ saved.getRange(first.gamesCell).values=[[Number(first.games)+100]];
 reopened.recalculate();
 const price=members.find(m=>m.number===first.number).price;
 assert.equal(saved.getRange(first.revenueCell).values[0][0],first.revenue+100*price);
-assert.equal(saved.getRange(first.costCell).values[0][0],Math.round((first.revenue+100*price)*first.rate*100)/100);
-assert.notEqual(saved.getRange(first.costCell).values[0][0],previousCost);
+assert.equal(saved.getRange(first.costCell).values[0][0],previousCost);
+saved.getRange(first.costCell).values=[[previousCost+100]];
+reopened.recalculate();
+assert.equal(Math.round(Number(saved.getRange('W24').values[0][0])*100),totalCents+10000);
 const errors=await wb.inspect({kind:'match',searchTerm:'#REF!|#DIV/0!|#VALUE!|#NAME\\?|#N/A|#NUM!|#NULL!|#SPILL!|#CALC!',options:{useRegex:true,maxResults:10},maxChars:1200});
 const result={source_sha256:crypto.createHash('sha256').update(inputBytes).digest('hex'),members,records,
   total_cost:totalCents/100,total_games:originalGames,total_revenue:originalRevenue,total_rate:totalCents/(originalRevenue*100),
   saved_reopen:true,propagation:true,formula_scan:errors.ndjson};
 await fs.writeFile(evidencePath,JSON.stringify(result,null,2));
-const preview=await wb.render({sheetName:sheet.name,range:'A1:X28',scale:1.1,format:'png'});
+const preview=await wb.render({sheetName:sheet.name,range:'A1:X24',scale:1.1,format:'png'});
 await fs.writeFile(path.join(path.dirname(evidencePath),'preview.png'),new Uint8Array(await preview.arrayBuffer()));
 console.log(JSON.stringify({output,machines:members.length,total_cost:result.total_cost,total_games:originalGames,
   total_revenue:originalRevenue,total_rate:result.total_rate,saved_reopen:true,propagation:true}));
