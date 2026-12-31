@@ -1,6 +1,6 @@
 # Текущее состояние
 
-31.12:docs/operations/december-cohort-report.md;расчёт OK.
+31.12:docs/operations/december-cohort-report.md;2 отчёта OK.
 
 29.12:docs/operations/service-cost-report.md;числа.
 
