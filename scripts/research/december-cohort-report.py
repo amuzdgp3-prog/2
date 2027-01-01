@@ -31,6 +31,14 @@ def boundary(month):
     return datetime(2026, month, 1, tzinfo=H.TZ)
 
 
+def december_end(snapshot):
+    """Include all December on January 1; never include January sales."""
+    january = datetime(2027, 1, 1, tzinfo=H.TZ)
+    if not boundary(12) < snapshot < january + timedelta(days=1):
+        raise ValueError('This report requires a December 2026 or January 1 snapshot')
+    return min(snapshot.replace(hour=0, minute=0, second=0, microsecond=0), january)
+
+
 def allocate(rows, start, end):
     totals = dict(days=0., revenue=0., cashless=0., cash=0., adjusted=0., adjusted_low=0., anomaly_days=0.)
     for r in rows:
@@ -78,9 +86,7 @@ def frequency(rows, machines, start, end):
 
 def build(data, corrections, days=25):
     snapshot = H.moment(data['snapshot_reference'])
-    end = snapshot.replace(hour=0, minute=0, second=0, microsecond=0)
-    if not boundary(12) < end < datetime(2027, 1, 1, tzinfo=H.TZ):
-        raise ValueError('This report requires a December 2026 snapshot')
+    end = december_end(snapshot)
     rows = H.build_intervals(data)
     corrections = {r['service_id']: r for r in corrections['details']}
     by_machine, placements = defaultdict(list), defaultdict(list)
@@ -88,7 +94,7 @@ def build(data, corrections, days=25):
         placements[p['machine_number']].append(p)
     for r in rows:
         r['adjusted'] = r['adjusted_low'] = float(r['revenue'])
-        if r['end'] > boundary(12):
+        if r['end'] > boundary(12) and r['start'] < end:
             if r['id'] not in corrections:
                 raise ValueError(f'Missing tariff audit for December interval {r["id"]}')
             c = corrections[r['id']]
@@ -103,7 +109,7 @@ def build(data, corrections, days=25):
     synthetic = sorted(m['machine_number'] for m in data['machines'] if m['machine_number'].startswith('QA-'))
     first = {m:min(H.moment(p['started_at']) for p in ps) for m, ps in placements.items()}
     old = sorted([m for m,t in first.items() if t < boundary(12) and m not in synthetic], key=H.machine_key)
-    new = sorted([m for m,t in first.items() if boundary(12) <= t <= snapshot and m not in synthetic], key=H.machine_key)
+    new = sorted([m for m,t in first.items() if boundary(12) <= t <= snapshot and t < datetime(2027, 1, 1, tzinfo=H.TZ) and m not in synthetic], key=H.machine_key)
     cohort = cohort_for(by_machine, placements, old, days)
     windows, extended, freq = {}, {}, {}
     for month in [10, 11, 12]:
@@ -131,6 +137,13 @@ def build(data, corrections, days=25):
                    change_day=vals[2]['rate']-vals[1]['rate'] if vals[1]['rate'] is not None and vals[2]['rate'] is not None else None)
         row['priority'] = bool(row['cohort'] and row['dec_vs_nov'] is not None and row['dec_vs_nov'] <= -20 and row['change_day'] <= -100)
         row['adjusted_priority'] = bool(row['cohort'] and vals[1]['rate'] and H.percentage(vals[2]['adjusted_rate'], vals[1]['rate']) <= -20 and vals[2]['adjusted_rate']-vals[1]['rate'] <= -100)
+        reasons=[]
+        if not any(H.moment(p['started_at']) <= boundary(10) and (not p['ended_at'] or H.moment(p['ended_at']) >= boundary(12)+timedelta(days=days)) for p in ps):
+            reasons.append('нет одной непрерывной установки на всём сравнении')
+        for label,value in zip(['октябрь','ноябрь','декабрь'],vals):
+            if abs(value['days']-days)>1e-8:
+                reasons.append(f"{label}: закрыто {value['days']:.2f} из {days} дней")
+        row['exclusion_reason']='; '.join(reasons)
         machine_rows.append(row)
     new_rows = []
     for machine in new:
@@ -199,13 +212,14 @@ def markdown_html(text):
 
 
 def render(report, out):
+    last_day = (H.moment(report['end']) - timedelta(days=1)).day
     a,b,c=[report['matched'][f'2026-{m:02}'] for m in [10,11,12]]
     ranked=sorted([r for r in report['machines'] if r['cohort']], key=lambda r:r['change_day'])
     priority=[r for r in ranked if r['priority']]
     negative=sum(r['change_day'] for r in ranked if r['change_day']<0)
     positive=sum(r['change_day'] for r in ranked if r['change_day']>0)
     lines=['# Выручка аппаратов: октябрь, ноябрь, декабрь 2026', '',
-        f"Срез: {H.moment(report['snapshot']).strftime('%d.%m.%Y %H:%M МСК')}. Последний полный календарный день — 30 декабря. Последующие продажи и незакрытые счётчиками хвосты неизвестны.", '',
+        f"Срез: {H.moment(report['snapshot']).strftime('%d.%m.%Y %H:%M МСК')}. Последний полный календарный день — {last_day} декабря. Незакрытые счётчиками хвосты неизвестны.", '',
         f"**Основное сравнение: {len(report['cohort'])} одинаковых аппаратов, 1–{report['matched_days']} число каждого месяца, полное покрытие показаниями, одно размещение на всём сравнении.** Из {len(report['old'])} старых аппаратов {len(report['old'])-len(report['cohort'])} не проходят этот фильтр. Декабрьских новинок {len(report['new'])}; синтетическая карточка QA исключена.", '',
         f"Декабрь к ноябрю: **{pct(H.percentage(c['revenue'],b['revenue']))}**, к октябрю: **{pct(H.percentage(c['revenue'],a['revenue']))}**. Ноябрь к октябрю: {pct(H.percentage(b['revenue'],a['revenue']))}.", '',
         '## Сопоставимые периоды, учётная выручка', '',
@@ -236,8 +250,8 @@ def render(report, out):
     for r in report['sensitivity']:lines.append(f"| 1–{r['days']} | {r['machines']} | {pct(r['dec_vs_nov'])} | {pct(r['dec_vs_oct'])} |")
     for r in report['quality_sensitivity']:lines.append(f"| 1–25, {r['label'].lower()} | {r['machines']} | {pct(r['dec_vs_nov'])} | {pct(r['dec_vs_oct'])} |")
     lines += ['', 'Состав между строками меняется из-за даты последнего показания. Нельзя приписывать разницу процентов между строками исключительно последним дням месяца.', '',
-        'Для основного состава также показана вся доступная календарная история: октябрь полностью, ноябрь полностью, декабрь 1–30. Ставка каждого аппарата делится только на покрытые дни, после чего ставки суммируются. Это проверка чувствительности к незакрытым хвостам, без предположения о нулевых продажах.', '',
-        '| Период | Покрыто аппаратодней | Выручка на покрытии, ₽ | Сумма ставок аппаратов, ₽/день |', '|---|---:|---:|---:|']
+        f'Для основного состава также показана вся доступная календарная история: октябрь полностью, ноябрь полностью, декабрь 1–{last_day}. Выручка каждого аппарата делится только на покрытые дни, после чего показатели выручки в день суммируются. Это проверка чувствительности к незакрытым хвостам, без предположения о нулевых продажах.', '',
+        '| Период | Покрыто аппаратодней | Выручка на покрытии, ₽ | Сумма выручки/день по аппаратам, ₽ |', '|---|---:|---:|---:|']
     for month,r in report['extended'].items():lines.append(f"| {month} | {fmt(r['days'],1)} | {fmt(r['revenue'])} | {fmt(r['sum_machine_rates'])} |")
     lines += ['', '## Частота обслуживания — общая по сопоставимому составу', '',
         '| Период, 1–25 | Визиты | Визитов/аппарат за 30 дней | Интервалы | Средняя пауза, дней | Медиана | Доля пауз >5 дней | >7 дней |', '|---|---:|---:|---:|---:|---:|---:|---:|']
@@ -254,18 +268,19 @@ def render(report, out):
     lines += [
         '## Новые установки декабря — отдельный отчёт', '',
         'Новинка определяется первой известной установкой аппарата в базе, а не датой создания карточки или переезда. День установки неполный. Открытый хвост не оценивается; короткая история не является прогнозом месяца.', '',
-        '| № | Адрес | Установлен, МСК | Визитов | Покрыто дней | Не закрыто дней | Выручка, ₽ | ₽/день | Безнал, % | Модель тарифов, ₽ |', '|---|---|---|---:|---:|---:|---:|---:|---:|---:|']
-    for r in report['new_machines']:lines.append(f"| {r['machine']} | {r['address']} | {H.moment(r['installed']).strftime('%d.%m %H:%M')} | {r['services']} | {fmt(r['days'],2)} | {fmt(r['uncovered_days'],2)} | {fmt(r['revenue'])} | {fmt(r['rate'])} | {fmt(r['cashless_share'],1)} | {fmt(r['adjusted'])} |")
+        '| № | Адрес | Установлен, МСК | Визитов | Покрыто дней | Не закрыто дней | Выручка, ₽ | ₽/день | Безнал, % | Модель тарифов, ₽ | Модель, ₽/день |', '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+    for r in report['new_machines']:lines.append(f"| {r['machine']} | {r['address']} | {H.moment(r['installed']).strftime('%d.%m %H:%M')} | {r['services']} | {fmt(r['days'],2)} | {fmt(r['uncovered_days'],2)} | {fmt(r['revenue'])} | {fmt(r['rate'])} | {fmt(r['cashless_share'],1)} | {fmt(r['adjusted'])} | {fmt(r['adjusted_rate'])} |")
     observed=[r for r in report['new_machines'] if r['days']]
     lines += ['', f"Итого новинки на закрытом покрытии: {fmt(sum(r['revenue'] for r in observed))} ₽, наличные {fmt(sum(r['cash'] for r in observed))} ₽, безналичные {fmt(sum(r['cashless'] for r in observed))} ₽. Тарифная модель: {fmt(sum(r['adjusted'] for r in observed))} ₽. Без закрытых показаний: {', '.join(r['machine'] for r in report['new_machines'] if not r['days']) or 'нет'}. Отсутствие закрытого показания не означает нулевую выручку.", '',
-        'Ставку при покрытии меньше трёх дней или единственном первом интервале нельзя считать устойчивой. Начальный счётчик может особенно сильно влиять на короткую базу. Нулевой учётный безнал требует отдельной проверки привязки и загрузки, сам по себе не доказывает неисправность терминала.', '',
+        'Выручка в день — сумма на закрытом покрытии, делённая на длительность этого покрытия. Это не цена игры. При покрытии меньше трёх дней или единственном первом интервале её нельзя считать устойчивой дневной выручкой или прогнозом. Начальный счётчик может особенно сильно влиять на короткую базу. Нулевой учётный безнал требует отдельной проверки привязки и загрузки, сам по себе не доказывает неисправность терминала.', '',
+        'В тарифной модели расчётная наличность новинок: '+fmt(sum(r['adjusted']-r['cashless'] for r in observed))+' ₽. Отрицательные остатки сохранены. Аппараты с безналом выше модельной выручки: '+('; '.join(f"№{r['machine']} ({r['address']}): модель {fmt(r['adjusted'])} ₽, безнал {fmt(r['cashless'])} ₽, остаток {fmt(r['adjusted']-r['cashless'])} ₽" for r in observed if r['adjusted']<r['cashless']) or 'нет')+'. Это требует сверки счётчиков и оплаченных кредитов; физическую недостачу не доказывает.', '',
         '## Исключения из основного сравнения', '',
         ', '.join(r['machine'] for r in report['machines'] if not r['cohort'])+'. Непрерывное одно размещение и/или полное покрытие 1–25 во всех трёх месяцах не подтверждено; подробные покрытия сохранены в all-old-machines.csv.', '',
-        'Активные аппараты вне основного состава показаны ниже. Ставки рассчитаны на фактическом покрытии 1–25; длины покрытий различаются, поэтому проценты — дополнительные сигналы для проверки.', '',
-        '| № | Адрес | Покрыто окт./ноя./дек., дней | Ноябрь, ₽/день | Декабрь, ₽/день | Дек./ноя. |', '|---|---|---:|---:|---:|---:|']
+        'Все старые аппараты вне основного состава показаны ниже, включая помеченные списанными. Выручка в день рассчитана на фактическом покрытии 1–25; длины покрытий различаются, поэтому проценты — дополнительные сигналы для проверки. Покрытие меньше трёх дней особенно ненадёжно.', '',
+        '| № | Адрес | Статус в базе | Покрыто окт./ноя./дек., дней | Ноябрь, ₽/день | Декабрь, ₽/день | Дек./ноя. | Причина исключения |', '|---|---|---|---:|---:|---:|---:|---|']
     for r in report['machines']:
-        if not r['cohort'] and r['status']=='ACTIVE':
-            lines.append(f"| {r['machine']} | {r['address']} | {' / '.join(fmt(r[m]['days'],1) for m in ['oct','nov','dec'])} | {fmt(r['nov']['rate'])} | {fmt(r['dec']['rate'])} | {pct(r['dec_vs_nov'])} |")
+        if not r['cohort']:
+            lines.append(f"| {r['machine']} | {r['address'] or 'Адрес не заполнен'} | {r['status']} | {' / '.join(fmt(r[m]['days'],2) for m in ['oct','nov','dec'])} | {fmt(r['nov']['rate'])} | {fmt(r['dec']['rate'])} | {pct(r['dec_vs_nov'])} | {r['exclusion_reason']} |")
     lines += ['',
         '## Проверка безнала по фактическим датам платежей', '',
         'Те же аппараты, 1–25: '+ '; '.join(f"{m}: {fmt(v)} ₽" for m,v in report['exact_cashless'].items())+'. Это фактически датированные сопоставленные транзакции, отдельно от равномерного распределения сумм по обслуживаниям. Наличие привязок не гарантирует полноту внешней загрузки и работу терминала; сплошная внешняя сверка октября/ноября не проводилась.', '',

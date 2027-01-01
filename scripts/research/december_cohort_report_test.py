@@ -16,6 +16,29 @@ def interval(start, end, revenue=1000, bank=600):
 
 
 class DecemberReportTests(unittest.TestCase):
+    def test_january_snapshot_closes_december_without_january_sales(self):
+        end=R.december_end(R.H.moment('2027-01-01T09:00:00+03:00'))
+        self.assertEqual(end.isoformat(),'2027-01-01T00:00:00+03:00')
+        row=interval('2026-12-31T00:00:00+03:00','2027-01-01T06:00:00+03:00',1250,750)
+        self.assertAlmostEqual(R.allocate([row],R.boundary(12),end)['revenue'],1000)
+        self.assertEqual(R.december_end(R.H.moment('2026-12-31T23:59:00+03:00')).day,31)
+        with self.assertRaisesRegex(ValueError,'snapshot'):
+            R.december_end(R.H.moment('2027-01-02T00:00:00+03:00'))
+
+    def test_january_installation_is_not_a_december_new_machine(self):
+        data=dict(snapshot_reference='2027-01-01T09:00:00+03:00',services=[],cashless_daily=[],
+                  machines=[dict(machine_number=m,status='ACTIVE') for m in ['A','B']],
+                  placements=[dict(id=i,machine_number=m,started_at=t,ended_at=None,address='test')
+                              for i,m,t in [(1,'A','2026-12-24T12:00:00+03:00'),(2,'B','2027-01-01T08:00:00+03:00')]])
+        data['services']=[dict(id=2,placement_id=2,machine_number='B',kind='REGULAR',
+                              occurred_at='2027-01-01T08:30:00+03:00',revenue=100,cashless_amount=60,
+                              cash_amount=40,new_games=10,price_per_game_snapshot=10,is_financial_anomaly=False)]
+        report=R.build(data,dict(details=[]))
+        self.assertEqual(report['new'],['A'])
+        self.assertEqual(report['end'],'2027-01-01T00:00:00+03:00')
+        self.assertIsNone(report['new_machines'][0]['revenue'])
+        self.assertEqual(report['new_machines'][0]['uncovered_days'],7.5)
+
     def test_calendar_split_conserves_money_and_does_not_fill_open_tail(self):
         row=interval('2026-10-28T00:00:00+03:00','2026-11-07T00:00:00+03:00')
         a=R.allocate([row],R.boundary(10),R.boundary(11))

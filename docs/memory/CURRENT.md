@@ -1,5 +1,7 @@
 # Текущее состояние
 
+01.01:выручка/read-only09:50,исключения/новинки:docs/operations/december-cohort-report.md.
+
 01.01:145,прод/GitHub OK;тест6/API/SQL OK.
 docs/operations/closed-cash-expenses-recalculation.md.
 
@@ -73,11 +75,10 @@ backups/local-restore-20261201-1700/, backups/analyses/machine127-cashless-20261
 1 различие,1 принят по записи. backups/analyses/counter-latest-20261130-evening/;
 тесты8+11+7.
 
-30.11, утро: DECISION-124/125, срез11:16:01.423 МСК,223 фото. Уточнения приняты,
-все расчётные значения определены,2 остаточных различия. iVend1044/1045 и
-закрытый безнал110/110 OK. backups/analyses/counter-revenue-20261130/ —
-owner-confirmations.json,visual-reviews.json,final-report.json. №150 без нового
-обслуживания; октябрьскую привязку не расширять. Правки прода — отдельное поручение.
+30.11:124/125,11:16:01.423МСК,223фото;расчёты определены,2различия;
+iVend1044/1045,закрытый безнал110/110 OK. backups/analyses/counter-revenue-20261130/ —
+owner-confirmations.json,visual-reviews.json,final-report.json.
+№150:нет нового визита,октябрьскую привязку не расширять;правки прода отдельно.
 
 30.11:123,c8106c8,бэкапПК22:15,дампы30д+фото;сверка/тесты4/4 OK.
 docs/operations/local-backup.md.
