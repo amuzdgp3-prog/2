@@ -1,6 +1,9 @@
 # Текущее состояние
 
-31.12:docs/operations/december-cohort-report.md;2 отчёта OK.
+01.01:145,репетиция6 OK;далее push/прод/API.
+docs/operations/closed-cash-expenses-recalculation.md.
+
+31.12:docs/operations/december-cohort-report.md;2отчёта OK.
 
 29.12:docs/operations/service-cost-report.md;числа.
 
@@ -56,12 +59,11 @@ backups/analyses/cashless-period-november-20261201/.
 01.12: игрушка32₽,ноябрь,Pages;БД без правок,сверка/нуль OK.
 backups/analyses/soft-toy32-november-20261201/.
 
-01.12: локально восстановлен снимок17:00, до DECISION-127; в19:49 адресно
-обновлён безнал №127. iVend прочитан через прод, импорт только локально;
-ID/время/суммы/HTTP OK. Откат:
+01.12:локально снимок17:00 до127;19:49 импорт безнала №127 через прод только
+локально;ID/время/суммы/HTTP OK. Откат:
 backups/local-restore-20261201-1700/, backups/analyses/machine127-cashless-20261201/.
-Прод не менялся; локальный iVend выключен; site2-hourly-sync.timer остановлен,
-но enabled: возобновится после перезагрузки/ручного запуска.
+Прод прежний;iVend локально off;site2-hourly-sync.timer stopped/enabled:
+возобновится после перезагрузки/ручного запуска.
 
 01.12: DECISION-127, условные тесты терминалов: прод/локально применены,
 аудит716 записей; бэкап, репетиция, сверка и API OK. Метод341872d, тесты7+9.
@@ -77,8 +79,8 @@ backups/local-restore-20261201-1700/, backups/analyses/machine127-cashless-20261
 owner-confirmations.json,visual-reviews.json,final-report.json. №150 без нового
 обслуживания; октябрьскую привязку не расширять. Правки прода — отдельное поручение.
 
-30.11: бэкап ПК — DECISION-123, c8106c8; 22:15, дампы30д+фото.
-Сверка/тесты4/4 OK. docs/operations/local-backup.md.
+30.11:123,c8106c8,бэкапПК22:15,дампы30д+фото;сверка/тесты4/4 OK.
+docs/operations/local-backup.md.
 
 29.11: ранний ноябрьский безнал №150 — DECISION-122, 22e7def, прод/локально.
 Бэкап/аудит/сверка OK; до следующего обслуживания — открытый интервал.
