@@ -1,6 +1,6 @@
 # Текущее состояние
 
-01.01:выручка/read-only09:50,исключения/новинки:docs/operations/december-cohort-report.md.
+01.01:выручка/адресный аудит—docs/operations/december-cohort-report.md;read-only.
 
 01.01:145,прод/GitHub OK;тест6/API/SQL OK.
 docs/operations/closed-cash-expenses-recalculation.md.
