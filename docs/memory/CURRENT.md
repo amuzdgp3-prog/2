@@ -3,7 +3,7 @@
 01.01:145,прод/GitHub OK;тест6/API/SQL OK.
 docs/operations/closed-cash-expenses-recalculation.md.
 
-31.12:docs/operations/december-cohort-report.md;2отчёта OK.
+31.12:docs/operations/december-cohort-report.md;расчёты OK.
 
 29.12:docs/operations/service-cost-report.md;числа.
 
