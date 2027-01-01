@@ -19,7 +19,7 @@ backups/analyses/price20-frequency-20261227/;БД без правок.
 
 26.12:137/1022b6f OK;docs/operations/next-machine-number.md.
 
-21.12:Vendista135/136:docs/operations/vendista-pulse-audit.md;споры — PROGRESS.
+01.01:Vendista135/136:docs/operations/vendista-pulse-audit.md;20/10 OK.
 
 13.12:частота+маршруты/чтение — docs/operations/route-research.md.
 backups/analyses/*-20261213/.
