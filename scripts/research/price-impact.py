@@ -169,7 +169,7 @@ def bank_events(data,by,placements,machines,histories,terminals,start,end):
             active=[b for b in bindings if b['terminal_id']==tid and H.moment(b['started_at'])<=changed and (not b['ended_at']or changed<H.moment(b['ended_at']))]
             if len(active)!=1:continue
             binding=active[0];m=binding['machine_number']
-            if m not in machines or not any(H.moment(p['started_at'])<start for p in placements[m]):continue
+            if m not in machines:continue
             # Whole seven-day samples, after the 24h+minute uncertainty period.
             post=changed.astimezone(H.TZ).replace(hour=0,minute=0,second=0,microsecond=0)+timedelta(days=2)
             days=min(7,(end-post).days)

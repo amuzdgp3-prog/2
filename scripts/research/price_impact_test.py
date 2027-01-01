@@ -78,10 +78,11 @@ class PriceImpactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Duplicate'):R.enrich(data,dict(terminals=[]))
 
     def test_bank_increase_from_zero_is_not_a_valid_relative_effect(self):
-        started='2026-08-01T00:00:00+03:00'
+        # A machine installed after the study begins still has a valid prior window.
+        started='2026-09-02T00:00:00+03:00'
         placements={m:[dict(started_at=started,ended_at=None)]for m in ['1','2']}
         machines={m:dict(machine_type='A')for m in ['1','2']}
-        by={m:[interval(1,28,m)]for m in ['1','2']}
+        by={m:[interval(2,28,m)]for m in ['1','2']}
         data=dict(terminal_bindings=[dict(terminal_id=int(m),machine_number=m,started_at=started,ended_at=None)for m in ['1','2']],
                   payments=[dict(matched_machine_number=m,terminal_id=int(m),occurred_at=at(day).isoformat(),amount=100,
                                  match_status='MATCHED',payment_type='CASHLESS')for m,day in [('1',18),('2',10),('2',18)]])
